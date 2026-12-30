@@ -10,6 +10,8 @@
 
 ---
 
+> **📖 Full documentation**: find a clearer, up-to-date version of the documentation on **[kaz-sh.github.io/KORE/en](https://kaz-sh.github.io/KORE/en/)**.
+
 ## Why choose KORE Launcher?
 
 Unlike classic launchers that require renting a dedicated server, sharing mod `.zip` files by hand, or opening router ports, **KORE stands on four pillars**:
@@ -25,7 +27,8 @@ Unlike classic launchers that require renting a dedicated server, sharing mod `.
 
 The full documentation (player setup, administrator Oracle Cloud + Docker guide, admin panel, storage architecture, and troubleshooting) is available on the official site:
 
-👉 **[https://kaz-sh.github.io/KORE/](https://kaz-sh.github.io/KORE/)**
+👉 **[https://kaz-sh.github.io/KORE/en/](https://kaz-sh.github.io/KORE/en/)**
+
 ---
 
 ## 📄 License

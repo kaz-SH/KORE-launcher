@@ -28,6 +28,7 @@ Contrairement aux launchers classiques qui demandent de louer un serveur dédié
 La documentation complète (installation joueur, mise en place administrateur Oracle Cloud + Docker, panel admin, architecture et dépannage) est disponible sur le site officiel :
 
 👉 **[https://kaz-sh.github.io/KORE/](https://kaz-sh.github.io/KORE/)**
+
 ---
 
 ## 📄 Licence
