@@ -1,0 +1,33 @@
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+ListenAddress ::
+
+HostKey /etc/ssh/host_keys/ssh_host_ed25519_key
+HostKey /etc/ssh/host_keys/ssh_host_rsa_key
+
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+AllowUsers kore_sftp
+
+# Calibré pour le pool SFTP parallèle (4 flux) + monitor + relais Reverse SSH de KORE
+ClientAliveInterval 30
+ClientAliveCountMax 4
+MaxSessions 20
+MaxStartups 20:30:60
+
+Subsystem sftp internal-sftp
+
+Match User kore_sftp
+    ChrootDirectory /srv/kore
+    ForceCommand internal-sftp
+    PermitTTY no
+    X11Forwarding no
+    AllowAgentForwarding no
+    AllowTcpForwarding yes
+    PermitListen 127.0.0.1:*
+    PermitOpen 127.0.0.1:*
