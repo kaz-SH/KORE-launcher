@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="prompt.title">Code d'activation KORE</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, sans-serif;
+            background: transparent;
+            color: #f8fafc;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+        .card {
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 17, 26, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            -webkit-app-region: drag;
+        }
+        .header { display: flex; align-items: center; gap: 10px; }
+        .badge {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: rgba(99, 102, 241, 0.18);
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            color: #818cf8; font-weight: 700; font-size: 16px;
+        }
+        h2 { font-size: 15px; font-weight: 700; color: #fff; }
+        p { font-size: 12px; color: #94a3b8; line-height: 1.45; margin-top: 8px; }
+        form { display: flex; flex-direction: column; gap: 12px; -webkit-app-region: no-drag; }
+        input {
+            width: 100%;
+            background: #07090e;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            text-align: center;
+        }
+        input:focus { border-color: #6366f1; }
+        .error {
+            font-size: 11px;
+            color: #f87171;
+            text-align: center;
+            min-height: 15px;
+        }
+        .actions { display: flex; gap: 10px; }
+        button {
+            flex: 1;
+            border: none;
+            border-radius: 11px;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-cancel { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+        .btn-cancel:hover { background: rgba(255, 255, 255, 0.15); }
+        .btn-submit { background: #6366f1; color: #fff; }
+        .btn-submit:hover { background: #5558e6; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div>
+            <div class="header">
+                <div class="badge">&#128273;</div>
+                <h2 data-i18n="prompt.heading">Fichier de configuration protégé</h2>
+            </div>
+            <p data-i18n="prompt.description">Entrez le code d'activation fourni par votre administrateur pour désceller la configuration SSH.</p>
+        </div>
+        <form id="code-form">
+            <input id="code-input" type="password" placeholder="Code d'activation" data-i18n-placeholder="prompt.placeholder" autocomplete="off" autofocus>
+            <div id="error-msg" class="error"></div>
+            <div class="actions">
+                <button type="button" id="btn-cancel" class="btn-cancel" data-i18n="common.cancel">Annuler</button>
+                <button type="submit" class="btn-submit" data-i18n="prompt.submit">Désceller</button>
+            </div>
+        </form>
+    </div>
+    <script src="i18n-renderer.js"></script>
+    <script>
+        const form = document.getElementById('code-form');
+        const input = document.getElementById('code-input');
+        const btnCancel = document.getElementById('btn-cancel');
+        const errEl = document.getElementById('error-msg');
+        const t = (k, p) => (window.KoreI18n ? window.KoreI18n.t(k, p) : k);
+
+        if (window.korePrompt && typeof window.korePrompt.getI18n === 'function') {
+            window.korePrompt.getI18n().then((bundle) => {
+                if (window.KoreI18n) {
+                    window.KoreI18n.init(bundle);
+                    window.KoreI18n.applyToDom(document);
+                }
+            }).catch(() => {});
+        }
+
+        window.korePrompt.onError((msg) => {
+            errEl.textContent = msg || '';
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = input.value.trim();
+            if (!val) {
+                errEl.textContent = t('prompt.emptyError');
+                input.focus();
+                return;
+            }
+            window.korePrompt.submit(val);
+        });
+
+        btnCancel.addEventListener('click', () => window.korePrompt.cancel());
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') window.korePrompt.cancel();
+        });
+    </script>
+</body>
+</html>

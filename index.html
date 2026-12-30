@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KORE Launcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: transparent;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Deep Gaming Hub Shell */
+        .hub-shell {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse 65% 45% at 55% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+        }
+
+        /* Floating Translucent Glass (Functional Layer: Dock, Sidebar, Modals) */
+        .glass {
+            background: rgba(13, 17, 26, 0.78);
+            backdrop-filter: blur(24px) saturate(1.4);
+            -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        }
+
+        /* Content Card (Neutral Elevated Surface + Beautiful Shadow md) */
+        .glass-card {
+            background: var(--surface-card);
+            transition: background-color 0.15s ease-out;
+        }
+
+        .glass-card-interactive:hover {
+            background: #171e2f;
+        }
+
+        /* Hero Banner Art */
+        .hero-stage {
+            background-color: #0d121f;
+            background-image:
+                radial-gradient(circle at 82% 35%, rgba(99, 102, 241, 0.24) 0%, transparent 52%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Measured Grid inside Hero */
+        .hero-grid {
+            background-size: 28px 28px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 80% 80% at 75% 40%, black 20%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 80% at 75% 40%, black 20%, transparent 80%);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+        .drag-region { -webkit-app-region: drag; }
+        .no-drag { -webkit-app-region: no-drag; }
+        .hidden { display: none !important; }
+
+        /* Terminal Output Style */
+        .terminal-output {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        /* Active Nav Pill */
+        .nav-active {
+            background-color: rgba(99, 102, 241, 0.16) !important;
+            color: #ffffff !important;
+            box-shadow:
+                0px 2px 3px -1px rgba(0, 0, 0, 0.35),
+                0px 1px 0px 0px rgba(255, 255, 255, 0.08) inset,
+                0px 0px 0px 1px rgba(129, 140, 248, 0.32);
+        }
+
+        .nav-active svg {
+            color: #818cf8 !important;
+        }
+
+        /* Primary CTA Button */
+        .btn-primary-action {
+            background-color: #6366f1;
+            box-shadow:
+                0px 2px 5px rgba(0, 0, 0, 0.4),
+                0px 1px 0px 0px rgba(255, 255, 255, 0.28) inset,
+                0px 0px 0px 1px rgba(99, 102, 241, 0.5);
+            transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+        }
+
+        .btn-primary-action:hover:not(:disabled) {
+            background-color: #5558e6;
+        }
+
+        .btn-primary-action:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-transparent overflow-hidden select-none">
+
+    <!-- MAINTENANCE OVERLAY -->
+    <div id="maintenance-view" class="fixed inset-0 z-50 glass hidden flex flex-col items-center justify-center bg-[#07090e]/95 rounded-[22px] animate-fade-in no-drag">
+        <div class="glass-card shadow-beautiful-lg p-8 rounded-2xl text-center max-w-sm w-full">
+            <div class="size-12 mx-auto bg-red-500/15 border border-red-500/30 rounded-xl flex items-center justify-center mb-4">
+                <svg class="size-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2 text-balance" data-i18n="maintenance.title">Maintenance en cours</h2>
+            <p class="text-slate-400 text-xs leading-relaxed mb-4 text-pretty" data-i18n="maintenance.subtitle">Le serveur est temporairement indisponible. L'accès sera rétabli d'ici quelques instants.</p>
+            <p id="maintenance-time-display" class="text-red-300 text-xs font-semibold mb-5 hidden bg-red-500/10 py-2 px-3 rounded-xl border border-red-500/20 tabular-nums"><span data-i18n="maintenance.estimatedTime">Durée estimée : </span><span data-maint-time></span></p>
+
+            <div class="space-y-3 pt-4 border-t border-white/[0.07] text-left">
+                <label for="maintenance-password-input" class="block text-xs text-slate-400 font-medium text-center" data-i18n="maintenance.adminAccess">Accès administrateur</label>
+                <input type="password" id="maintenance-password-input" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3.5 py-2.5 text-sm text-white text-center focus:outline-none" placeholder="Mot de passe" data-i18n-placeholder="common.passwordPlaceholder">
+                <button id="btn-maintenance-bypass" class="w-full bg-red-600 hover:bg-red-500 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors" data-i18n="maintenance.unlock">
+                    Déverrouiller l'accès
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SSH CONFIG REQUIRED / ERROR OVERLAY -->
+    <div id="ssh-required-view" class="fixed inset-0 z-50 glass hidden flex flex-col items-center justify-center bg-[#07090e]/95 rounded-[22px] animate-fade-in no-drag">
+        <!-- Window Controls -->
+        <div class="absolute top-0 inset-x-0 h-14 px-6 flex items-center justify-between drag-region z-20">
+            <div class="flex items-center gap-1.5 no-drag">
+                <button aria-label="Fermer la fenêtre" data-i18n-aria-label="win.close" class="win-close group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#ff5f57]"></span>
+                </button>
+                <button aria-label="Réduire la fenêtre" data-i18n-aria-label="win.minimize" class="win-min group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#febc2e]"></span>
+                </button>
+                <button aria-label="Agrandir la fenêtre" data-i18n-aria-label="win.maximize" class="win-max group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#28c840]"></span>
+                </button>
+            </div>
+            <div class="flex items-center gap-2 no-drag">
+                <button id="btn-ssh-lang-toggle" type="button" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-slate-300 hover:text-white transition-colors">FR</button>
+                <span class="text-xs font-medium text-slate-400">KORE Launcher</span>
+            </div>
+        </div>
+
+        <div class="glass-card shadow-beautiful-lg p-6 rounded-2xl text-center max-w-sm w-full relative z-10">
+            <div class="size-12 mx-auto bg-red-500/15 border border-red-500/30 rounded-xl flex items-center justify-center mb-3.5">
+                <svg class="size-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </div>
+            <h2 id="ssh-required-title" class="text-lg font-bold text-white mb-1.5 text-balance" data-i18n="ssh.defaultTitle">Erreur de connexion au serveur</h2>
+            <p id="ssh-required-subtitle" class="text-slate-400 text-xs leading-relaxed mb-3.5 text-pretty" data-i18n="ssh.defaultSubtitle">Le launcher n'arrive pas à joindre le serveur. Vérifiez votre connexion ou réessayez dans un instant.</p>
+
+            <div class="bg-red-500/10 py-2.5 px-3.5 rounded-xl border border-red-500/20 mb-4 space-y-1.5">
+                <div id="ssh-required-badge" class="inline-block text-[11px] font-bold uppercase tracking-wide text-red-200 bg-red-500/20 px-2.5 py-0.5 rounded-full" data-i18n="ssh.noConfigBadge">Aucune configuration</div>
+                <p id="ssh-required-reason" class="text-red-200/90 text-xs leading-relaxed" data-i18n="ssh.noConfigReason">Aucune configuration SSH trouvée.</p>
+                <p id="ssh-required-detail" class="text-[10px] font-mono text-red-300/65 truncate hidden"></p>
+            </div>
+
+            <div class="flex gap-2">
+                <button id="btn-ssh-load-config" class="flex-grow btn-primary-action text-white text-xs font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+                    <svg class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span data-i18n="ssh.loadConfigBtn">Charger configuration SSH</span>
+                </button>
+                <button id="btn-ssh-retry" class="hidden shrink-0 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors" data-i18n="common.retry">
+                    Réessayer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SPLASH SCREEN OVERLAY (CERN LHC Particle Accelerator) -->
+    <div id="splash-overlay" class="fixed inset-0 z-[60] bg-[#07090e] rounded-[22px] shadow-beautiful-lg flex flex-col items-center justify-center overflow-hidden cursor-pointer" title="Cliquer pour passer" data-i18n-title="splash.clickToSkip">
+        <canvas id="cern-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+        <div id="kore-engine" class="kore-branding relative z-20">
+            <div class="fente-canal">
+                <div class="beam-glow"></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">K</span>
+                <div class="suffix-wrapper"><span class="suffix">AZ</span></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">O</span>
+                <div class="suffix-wrapper"><span class="suffix">PTIMIZED</span></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">R</span>
+                <div class="suffix-wrapper"><span class="suffix">UNTIME</span></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">E</span>
+                <div class="suffix-wrapper"><span class="suffix">NGINE</span></div>
+            </div>
+        </div>
+        <div class="relative z-20 mt-10 flex flex-col items-center gap-1.5">
+            <div class="status-bar tracking-[0.22em] uppercase" id="splash-status" data-i18n="splash.calibrating">Calibration du champ</div>
+            <div class="text-[10px] font-mono text-slate-500/80 tracking-widest tabular-nums" id="splash-telemetry">LHC • 0.0 TeV</div>
+        </div>
+        <span class="absolute bottom-4 right-5 z-20 text-[10px] font-mono text-slate-600 select-none" data-i18n="splash.clickToSkip">Cliquer pour passer</span>
+    </div>
+
+    <!-- LOGIN MODAL (pop-up ouverte à la demande via « Se connecter » en bas à gauche) -->
+    <div id="login-view" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg p-7 rounded-2xl w-full max-w-sm animate-slide-up">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="size-8 rounded-xl bg-indigo-500/15 shadow-beautiful-sm p-1.5 flex items-center justify-center shrink-0">
+                        <img src="kore_icon.ico" alt="KORE" class="size-full object-contain">
+                    </div>
+                    <h3 class="text-lg font-bold text-white" data-i18n="login.title">Connexion</h3>
+                </div>
+                <button id="btn-login-close" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold py-1.5 px-4 rounded-xl transition-colors" data-i18n="common.close">
+                    Fermer
+                </button>
+            </div>
+
+            <p class="text-slate-400 text-xs leading-relaxed mb-4 text-pretty"><span data-i18n="login.description">Connectez votre compte Minecraft pour synchroniser vos modpacks, jouer et héberger une session.</span></p>
+
+            <div class="glass-card shadow-beautiful-md p-4 rounded-2xl">
+                <div id="login-options" class="w-full space-y-3.5">
+                    <button id="btn-login" class="btn-primary-action w-full text-white text-sm font-semibold py-3 px-5 rounded-xl flex items-center justify-center gap-2.5 no-drag">
+                        <svg class="size-4" viewBox="0 0 21 21" fill="currentColor"><path d="M1 1h9v9H1V1zm10 0h9v9h-9V1zM1 11h9v9H1v-9zm10 0h9v9h-9v-9z"/></svg>
+                        <span data-i18n="login.microsoft">Continuer avec Microsoft</span>
+                    </button>
+                </div>
+
+                <div id="login-loader" class="hidden flex flex-col items-center py-4">
+                    <div class="size-6 border-2 border-indigo-500/20 border-t-indigo-400 rounded-full animate-spin mb-3"></div>
+                    <p class="text-indigo-300 text-xs font-medium animate-pulse" data-i18n="login.connectingMs">Connexion à Microsoft...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN AUTH OVERLAY -->
+    <div id="admin-auth-view" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg p-6 rounded-2xl w-full max-w-xs text-center animate-slide-up">
+            <div class="size-10 mx-auto mb-3 rounded-xl bg-indigo-500/15 shadow-beautiful-sm flex items-center justify-center text-indigo-400">
+                <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1 text-balance" data-i18n="admin.authTitle">Accès administrateur</h3>
+            <p class="text-xs text-slate-400 mb-4 text-pretty" data-i18n="admin.authSubtitle">Déverrouillez la gestion du serveur et des modpacks.</p>
+            <input type="password" id="admin-password-input" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl p-2.5 text-sm text-white text-center mb-4 focus:outline-none" placeholder="Mot de passe" data-i18n-placeholder="common.passwordPlaceholder">
+            <div class="flex gap-2">
+                <button id="btn-admin-auth-cancel" class="flex-1 bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold py-2.5 rounded-xl transition-colors" data-i18n="common.cancel">Annuler</button>
+                <button id="btn-admin-auth-confirm" class="flex-1 btn-primary-action text-white text-xs font-semibold py-2.5 rounded-xl" data-i18n="admin.unlock">Déverrouiller</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL OVERLAY -->
+    <div id="admin-view" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-lg hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg w-[97%] h-[95%] rounded-2xl flex flex-col overflow-hidden relative animate-slide-up no-drag">
+
+            <!-- HEADER GLOBAL -->
+            <div class="px-5 py-3 border-b border-white/[0.07] flex items-center justify-between gap-3 bg-[#07090e]/60 shrink-0">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2 shrink-0">
+                    <span class="p-1.5 bg-indigo-500/15 shadow-beautiful-sm text-indigo-400 rounded-lg">
+                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </span>
+                    <span data-i18n="admin.title">Administration</span>
+                </h2>
+
+                <!-- Sélecteur global de modpack -->
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[11px] text-slate-400 font-medium hidden sm:inline" data-i18n="admin.modpackLabel">Modpack</span>
+                    <select id="admin-modpack-select" aria-label="Sélectionner le modpack à administrer" data-i18n-aria-label="admin.selectModpackAria" class="bg-[#07090e] text-white shadow-beautiful-sm rounded-xl px-3 py-1.5 text-xs font-semibold outline-none max-w-[200px]">
+                        <option data-i18n="common.loadingDots">Chargement...</option>
+                    </select>
+                    <button id="btn-open-new-modpack" type="button" title="Créer un nouveau modpack" aria-label="Créer un nouveau modpack" data-i18n-title="admin.newModpackTitle" data-i18n-aria-label="admin.newModpackTitle" class="size-8 flex items-center justify-center rounded-xl bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white transition-colors shrink-0">
+                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    </button>
+                </div>
+
+                <button id="btn-admin-close" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 hover:text-white text-xs font-semibold transition-colors shrink-0" data-i18n="common.close">
+                    Fermer
+                </button>
+            </div>
+
+            <!-- POP-IN NOUVEAU MODPACK -->
+            <div id="admin-new-modpack-modal" class="hidden absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6">
+                <div class="glass-card shadow-beautiful-lg w-full max-w-sm rounded-2xl p-5 space-y-4">
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-bold text-white" data-i18n="admin.newModpackTitle">Nouveau modpack</h3>
+                        <p class="text-xs text-slate-400 text-pretty" data-i18n="admin.newModpackSubtitle">Lettres, chiffres, tirets et underscores uniquement.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="space-y-1">
+                            <label for="new-modpack-input" class="text-xs font-medium text-slate-300" data-i18n="admin.newModpackName">Nom</label>
+                            <input type="text" id="new-modpack-input" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3.5 py-2 text-xs text-white outline-none" placeholder="Ex : Create-SMP" data-i18n-placeholder="admin.newModpackPlaceholder">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="new-modpack-loader" class="text-xs font-medium text-slate-300" data-i18n="admin.newModpackLoader">Loader</label>
+                            <select id="new-modpack-loader" class="w-full bg-[#07090e] text-white shadow-beautiful-sm rounded-xl px-3.5 py-2 text-xs outline-none">
+                                <option value="forge">Forge</option>
+                                <option value="neoforge">NeoForge</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button id="btn-cancel-new-modpack" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition-colors" data-i18n="common.cancel">Annuler</button>
+                        <button id="btn-create-modpack" type="button" class="btn-primary-action text-white text-xs px-4 py-2 rounded-xl font-semibold" data-i18n="common.create">Créer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-grow overflow-hidden min-h-0">
+                <!-- SIDEBAR ADMIN -->
+                <aside class="w-44 shrink-0 bg-[#07090e]/50 border-r border-white/[0.07] p-3 flex flex-col gap-0.5">
+                    <button class="admin-tab-btn active text-left px-3 py-2 rounded-xl text-xs text-white font-semibold bg-white/10 transition-colors" data-tab="admin-mods" data-i18n="admin.tabMods">
+                        Mods
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-maint" data-i18n="admin.tabSaves">
+                        Sauvegardes
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-config" data-i18n="admin.tabConfig">
+                        Config serveur
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-modpack" data-i18n="admin.tabModpack">
+                        Modpack
+                    </button>
+                    <div class="my-1.5 border-t border-white/[0.06]"></div>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-ssh" data-i18n="admin.tabSecurity">
+                        Sécurité
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-updates" data-i18n="admin.tabUpdates">
+                        Mises à jour
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-console" data-i18n="admin.tabConsole">
+                        Console
+                    </button>
+                    <div id="admin-vm-disk-card" class="mt-auto pt-2.5 border-t border-white/[0.07]">
+                        <div class="glass-card rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                                    <svg class="size-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                                    <span data-i18n="admin.diskTitle">Stockage VM</span>
+                                </span>
+                                <button id="btn-refresh-vm-disk" type="button" title="Actualiser l'espace disque" aria-label="Actualiser l'espace disque" data-i18n-title="admin.diskRefreshAria" data-i18n-aria-label="admin.diskRefreshAria" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                                    <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                </button>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div id="admin-vm-disk-free" class="text-xs font-bold text-white tabular-nums">--</div>
+                                <span id="admin-vm-disk-pct" class="text-[10px] font-mono text-slate-400 tabular-nums shrink-0"></span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div id="admin-vm-disk-bar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div id="admin-vm-disk-detail" class="text-[10px] text-slate-400 font-mono tabular-nums whitespace-nowrap" data-i18n="common.loadingDots">Chargement...</div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- CONTENT ADMIN -->
+                <main class="flex-grow p-5 overflow-hidden relative flex flex-col min-w-0 min-h-0">
+
+                    <!-- TAB MODS -->
+                    <div id="admin-mods" class="admin-section h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-sm font-bold text-white" data-i18n="admin.tabMods">Mods</h3>
+                                <div class="inline-flex bg-[#07090e] p-0.5 rounded-lg shadow-beautiful-sm shrink-0">
+                                    <button id="tab-mods-client" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-600 text-white transition-colors" data-i18n="admin.modsClient">Client</button>
+                                    <button id="tab-mods-server" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-i18n="admin.modsServer">Serveur</button>
+                                </div>
+                                <span id="mp-mods-context" class="text-[11px] font-mono text-slate-400 truncate"></span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <input id="mp-mods-search" type="search" placeholder="Filtrer un mod…" data-i18n-placeholder="admin.modsSearchPlaceholder" class="w-40 bg-[#07090e] text-white placeholder-slate-500 rounded-lg px-2.5 py-1.5 text-xs outline-none shadow-beautiful-sm">
+                                <button id="btn-refresh-mods" type="button" class="text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.refresh">Actualiser</button>
+                            </div>
+                        </div>
+
+                        <div id="mp-mods-list" class="flex-grow min-h-0 overflow-y-auto custom-scroll bg-[#07090e] rounded-xl p-2.5 space-y-1 shadow-beautiful-sm">
+                            <p class="text-center text-white/30 text-xs italic pt-6" data-i18n="common.loadingDots">Chargement...</p>
+                        </div>
+
+                        <div class="glass-card rounded-xl p-3 flex items-center gap-3 shrink-0">
+                            <input type="file" id="mp-mods-upload" multiple accept=".jar" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30"/>
+                            <button id="btn-upload-mods" type="button" class="btn-primary-action text-white text-xs px-4 py-2 rounded-xl font-semibold whitespace-nowrap" data-i18n="admin.modsUploadClient">
+                                Envoyer (Client)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB SAUVEGARDES -->
+                    <div id="admin-maint" class="admin-section hidden h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-3 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-sm font-bold text-white truncate" data-i18n="admin.tabSaves">Sauvegardes</h3>
+                                <span id="adm-saves-badge" class="hidden shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"></span>
+                            </div>
+                            <button id="btn-refresh-saves" type="button" class="shrink-0 text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.refresh">
+                                Actualiser
+                            </button>
+                        </div>
+
+                        <div id="adm-saves-list" class="flex-grow min-h-0 overflow-y-auto custom-scroll bg-[#07090e] rounded-xl p-2.5 space-y-1.5 shadow-beautiful-sm">
+                            <p class="text-center text-white/30 text-xs italic pt-6" data-i18n="common.loadingDots">Chargement...</p>
+                        </div>
+
+                        <div class="glass-card rounded-xl p-3.5 flex items-center gap-3 shrink-0">
+                            <div class="flex-grow min-w-0 space-y-1">
+                                <div class="text-xs font-semibold text-slate-200" data-i18n="admin.savesImportTitle">Importer un dossier de monde</div>
+                                <input type="file" id="mp-save-upload" webkitdirectory directory class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30"/>
+                            </div>
+                            <button id="btn-upload-custom-save" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-2 rounded-xl font-semibold transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 shadow-beautiful-sm">
+                                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span data-i18n="common.send">Envoyer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB CONFIG SERVEUR (server.properties) -->
+                    <div id="admin-config" class="admin-section hidden h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-sm font-bold text-white truncate" data-i18n="admin.tabConfig">Config serveur</h3>
+                                <div class="inline-flex bg-[#07090e] p-0.5 rounded-lg shadow-beautiful-sm shrink-0">
+                                    <button id="tab-props-quick" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-600 text-white transition-colors" data-i18n="admin.propsQuick">Réglages rapides</button>
+                                    <button id="tab-props-raw" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-i18n="admin.propsRaw">Fichier brut</button>
+                                </div>
+                                <span id="srv-props-context" class="shrink-0 text-[11px] font-mono text-slate-400"></span>
+                            </div>
+                            <button id="btn-refresh-server-props" type="button" class="shrink-0 text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.reload">
+                                Recharger
+                            </button>
+                        </div>
+
+                        <div id="panel-props-quick" class="flex-grow min-h-0 overflow-y-auto custom-scroll">
+                            <div class="glass-card rounded-2xl p-5 space-y-5">
+                                <div class="grid grid-cols-2 gap-4 text-xs">
+                                    <div class="space-y-1.5">
+                                        <label for="sp-difficulty" class="text-xs font-medium text-slate-300" data-i18n="admin.propsDifficulty">Difficulté</label>
+                                        <select id="sp-difficulty" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none shadow-beautiful-sm">
+                                            <option value="peaceful">peaceful</option>
+                                            <option value="easy">easy</option>
+                                            <option value="normal">normal</option>
+                                            <option value="hard">hard</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label for="sp-gamemode" class="text-xs font-medium text-slate-300" data-i18n="admin.propsGamemode">Mode de jeu</label>
+                                        <select id="sp-gamemode" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none shadow-beautiful-sm">
+                                            <option value="survival">survival</option>
+                                            <option value="creative">creative</option>
+                                            <option value="adventure">adventure</option>
+                                            <option value="spectator">spectator</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label for="sp-max-players" class="text-xs font-medium text-slate-300" data-i18n="admin.propsMaxPlayers">Joueurs max</label>
+                                        <input type="number" id="sp-max-players" min="1" max="100" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none tabular-nums shadow-beautiful-sm">
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label for="sp-view-distance" class="text-xs font-medium text-slate-300" data-i18n="admin.propsViewDistance">Distance d'affichage</label>
+                                        <input type="number" id="sp-view-distance" min="3" max="32" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none tabular-nums shadow-beautiful-sm">
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <label for="sp-motd" class="text-xs font-medium text-slate-300" data-i18n="admin.propsMotd">Message du serveur (MOTD)</label>
+                                    <input type="text" id="sp-motd" placeholder="Serveur Minecraft" data-i18n-placeholder="admin.propsMotdPlaceholder" class="w-full bg-[#07090e] text-white rounded-xl px-3.5 py-2 text-xs outline-none shadow-beautiful-sm">
+                                </div>
+
+                                <div class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-6 text-xs text-slate-200">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="sp-pvp" class="accent-indigo-500">
+                                        <span data-i18n="admin.propsPvp">PvP activé</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="sp-allow-flight" class="accent-indigo-500">
+                                        <span data-i18n="admin.propsFlight">Vol autorisé</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="sp-online-mode" class="accent-indigo-500">
+                                        <span data-i18n="admin.propsOnlineMode">Vérification comptes officiels</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="panel-props-raw" class="hidden flex-grow min-h-0 flex flex-col">
+                            <textarea id="srv-props-editor" spellcheck="false" placeholder="Aucune sauvegarde serveur initialisée pour ce modpack." data-i18n-placeholder="admin.propsRawPlaceholder" class="flex-grow min-h-0 w-full bg-[#07090e] text-slate-200 font-mono text-xs p-3.5 rounded-xl shadow-beautiful-sm outline-none resize-none custom-scroll leading-relaxed"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 shrink-0">
+                            <p class="text-[11px] text-slate-400" data-i18n="admin.propsFooter">Synchronisation automatique au prochain démarrage serveur.</p>
+                            <button id="btn-save-server-props" type="button" class="shrink-0 btn-primary-action text-white text-xs px-5 py-2 rounded-xl font-semibold disabled:opacity-40 disabled:cursor-not-allowed" data-i18n="common.save">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB MODPACK (VERSIONS & MAINTENANCE) -->
+                    <div id="admin-modpack" class="admin-section hidden h-full overflow-y-auto custom-scroll space-y-4 animate-fade-in">
+                        <h3 class="text-sm font-bold text-white" data-i18n="admin.modpackTitle">Paramètres du modpack</h3>
+
+                        <div class="glass-card rounded-2xl p-5 space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-1.5">
+                                    <label for="mp-mc-ver" class="text-xs font-medium text-slate-300" data-i18n="admin.modpackMinecraft">Minecraft</label>
+                                    <input type="text" id="mp-mc-ver" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none tabular-nums" placeholder="1.20.1">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label for="mp-loader-select" class="text-xs font-medium text-slate-300" data-i18n="admin.modpackLoader">Loader</label>
+                                    <select id="mp-loader-select" class="w-full bg-[#07090e] text-white shadow-beautiful-sm rounded-xl px-3 py-2 text-xs outline-none">
+                                        <option value="forge">Forge</option>
+                                        <option value="neoforge">NeoForge</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label id="lbl-forge-ver" for="mp-forge-ver" class="text-xs font-medium text-slate-300" data-i18n="admin.modpackForgeVer">Version Forge</label>
+                                    <input type="text" id="mp-forge-ver" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none tabular-nums" placeholder="47.1.0">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label for="mp-modpack-ver" class="text-xs font-medium text-slate-300" data-i18n="admin.modpackPackVer">Version pack</label>
+                                    <input type="text" id="mp-modpack-ver" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none tabular-nums" placeholder="2.5">
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button id="btn-update-versions" type="button" class="btn-primary-action text-white text-xs px-5 py-2 rounded-xl font-semibold" data-i18n="admin.modpackSaveVersions">
+                                    Enregistrer les versions
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl divide-y divide-white/[0.06]">
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-0.5 min-w-0">
+                                    <h4 class="text-xs font-semibold text-white" data-i18n="admin.modpackUnlockTitle">Débloquer la session</h4>
+                                    <p class="text-xs text-slate-400 text-pretty" data-i18n="admin.modpackUnlockDesc">Supprime le verrou si le serveur reste figé sur « Session en cours » après un crash.</p>
+                                </div>
+                                <button id="btn-force-unlock-modpack" type="button" class="shrink-0 bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed text-xs px-4 py-2 rounded-xl font-semibold transition-colors whitespace-nowrap" data-i18n="admin.modpackUnlockBtn">
+                                    Supprimer start.txt
+                                </button>
+                            </div>
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-0.5 min-w-0">
+                                    <h4 class="text-xs font-semibold text-red-300" data-i18n="admin.modpackDeleteTitle">Supprimer ce modpack</h4>
+                                    <p class="text-xs text-slate-400 text-pretty" data-i18n="admin.modpackDeleteDesc">Efface définitivement le modpack, ses mods et toutes ses sauvegardes du serveur.</p>
+                                </div>
+                                <button id="btn-delete-remote-modpack" type="button" class="shrink-0 bg-red-500/20 hover:bg-red-600 text-red-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs px-4 py-2 rounded-xl font-semibold transition-colors whitespace-nowrap" data-i18n="common.delete">
+                                    Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB SÉCURITÉ -->
+                    <div id="admin-ssh" class="admin-section hidden h-full overflow-y-auto custom-scroll space-y-4 animate-fade-in">
+                        <h3 class="text-sm font-bold text-white" data-i18n="admin.secTitle">Sécurité &amp; accès</h3>
+
+                        <div class="glass-card rounded-2xl divide-y divide-white/[0.06]">
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-0.5 shrink-0">
+                                    <h4 class="text-xs font-semibold text-white" data-i18n="admin.secPassTitle">Mot de passe admin</h4>
+                                    <p class="text-[11px] text-slate-400" data-i18n="admin.secPassDesc">Synchronisé pour tous les admins.</p>
+                                </div>
+                                <div class="flex items-center gap-2 w-64 shrink-0">
+                                    <input type="text" id="adm-admin-pass" class="flex-grow min-w-0 bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none" placeholder="admin">
+                                    <button id="btn-adm-save" type="button" class="btn-primary-action text-white text-xs px-3.5 py-2 rounded-xl font-semibold shrink-0" data-i18n="common.save">
+                                        Enregistrer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="text-xs font-semibold text-white" data-i18n="admin.secExportTitle">Partager l'accès (.kore)</h4>
+                                        <span id="adm-ssh-auth-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300" data-i18n="common.checking">Vérification…</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 text-pretty" data-i18n="admin.secExportDesc">Exporte la configuration active chiffrée pour vos joueurs.</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <input type="password" id="adm-export-code" class="w-36 bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none" placeholder="Code (optionnel)" data-i18n-placeholder="admin.secExportPlaceholder">
+                                    <button id="btn-export-sealed-config" type="button" class="shrink-0 bg-indigo-500/20 hover:bg-indigo-600 text-indigo-200 hover:text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition-colors" data-i18n="common.export">
+                                        Exporter
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-0.5 min-w-0">
+                                    <h4 class="text-xs font-semibold text-white" data-i18n="admin.secMaintTitle">Mode maintenance</h4>
+                                    <p class="text-[11px] text-slate-400 text-pretty" data-i18n="admin.secMaintDesc">Verrouille le launcher pour les joueurs non-admins.</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <input type="text" id="maintenance-time-input" class="w-36 bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none" placeholder="Durée (ex : 30 min)" data-i18n-placeholder="admin.secMaintPlaceholder">
+                                    <button id="btn-toggle-maintenance" type="button" class="shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition-colors" data-i18n="common.enable">
+                                        Activer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="text-xs font-semibold text-white" data-i18n="admin.secRelayTitle">Relais Reverse SSH</h4>
+                                        <span id="force-ssh-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300" data-i18n="admin.secRelayBadgeAuto">Auto (P2P + SSH)</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 text-pretty" data-i18n="admin.secRelayDesc">Force tous les joueurs à passer par le relais du serveur.</p>
+                                </div>
+                                <button id="btn-toggle-force-ssh" type="button" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-xl font-semibold transition-colors" data-i18n="admin.secRelayEnable">
+                                    Forcer le relais SSH
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB MISES À JOUR -->
+                    <div id="admin-updates" class="admin-section hidden h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-3 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-sm font-bold text-white truncate" data-i18n="admin.updTitle">Mises à jour du launcher</h3>
+                                <span id="lu-latest-badge" class="hidden shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"></span>
+                            </div>
+                            <button id="btn-refresh-updates" type="button" class="shrink-0 text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.refresh">
+                                Actualiser
+                            </button>
+                        </div>
+
+                        <div id="lu-files-list" class="flex-grow min-h-0 overflow-y-auto custom-scroll bg-[#07090e] rounded-xl p-2.5 space-y-1.5 shadow-beautiful-sm">
+                            <p class="text-center text-white/30 text-xs italic pt-6" data-i18n="common.loadingDots">Chargement...</p>
+                        </div>
+
+                        <div class="glass-card rounded-xl p-3.5 space-y-2.5 shrink-0">
+                            <div class="text-xs font-semibold text-slate-200" data-i18n-html="admin.updUploadTitle">Envoyer un exécutable (<code class="font-mono text-indigo-300 font-normal">KORE-Setup-X.Y.Z.exe</code>)</div>
+                            <div class="flex gap-2.5 items-center">
+                                <input type="file" id="lu-file-upload" accept=".exe" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30"/>
+                                <button id="btn-upload-launcher-update" type="button" class="btn-primary-action text-white text-xs px-4 py-2 rounded-xl font-semibold whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed" data-i18n="common.send">
+                                    Envoyer
+                                </button>
+                            </div>
+                            <div id="lu-upload-progress" class="hidden space-y-1.5 pt-0.5">
+                                <div class="flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums">
+                                    <span id="lu-upload-label" class="text-slate-300 truncate" data-i18n="common.sending">Envoi en cours…</span>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span id="lu-upload-stats" class="text-slate-400"></span>
+                                        <span id="lu-upload-percent" class="text-indigo-300 font-bold">0%</span>
+                                    </div>
+                                </div>
+                                <div class="w-full h-1.5 bg-[#07090e] rounded-full overflow-hidden">
+                                    <div id="lu-upload-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB CONSOLE TEMPS RÉEL -->
+                    <div id="admin-console" class="admin-section hidden h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <h3 class="text-sm font-bold text-white shrink-0" data-i18n="admin.consoleTitle">Console serveur</h3>
+                                <span id="admin-console-modpack" class="text-[11px] font-mono text-slate-400 truncate"></span>
+                                <span id="admin-console-status-badge" class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300" data-i18n="admin.consoleOffline">Hors ligne</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="btn-refresh-admin-console" type="button" class="text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.refresh">Actualiser</button>
+                                <button id="btn-clear-admin-console" type="button" class="text-xs bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.clear">Vider</button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card flex-grow min-h-0 flex flex-col rounded-2xl overflow-hidden bg-[#07090e]">
+                            <div id="admin-console-output" class="flex-grow min-h-0 overflow-y-auto custom-scroll p-3.5 font-mono text-[11px] leading-relaxed space-y-0.5 select-text text-slate-300">
+                                <p class="text-slate-500 italic" data-i18n="admin.consolePlaceholder">Ouvrez cet onglet lorsque le serveur du modpack sélectionné est hébergé pour suivre les logs en direct.</p>
+                            </div>
+                            <form id="remote-console-form" class="flex items-center gap-2 border-t border-white/[0.08] px-3.5 py-2.5 bg-[#07090e]/80 shrink-0">
+                                <span class="text-indigo-400 font-mono text-xs shrink-0">&gt;</span>
+                                <input type="text" id="remote-cmd-input" class="bg-transparent w-full text-white text-xs outline-none font-mono placeholder-slate-500" placeholder="say Bonjour (Commande serveur)" data-i18n-placeholder="admin.consoleCmdPlaceholder" autocomplete="off">
+                                <button id="btn-send-remote-cmd" type="submit" class="btn-primary-action text-white text-xs px-4 py-1.5 rounded-xl font-semibold shrink-0" data-i18n="common.send">Envoyer</button>
+                            </form>
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER (Modern Gaming Hub - 900x600) -->
+    <div id="dashboard-view" class="hub-shell w-full h-dvh rounded-[22px] shadow-beautiful-lg flex flex-row overflow-hidden relative animate-fade-in">
+
+        <!-- FLOATING GLASS SIDEBAR -->
+        <aside class="w-60 p-5 flex flex-col border-r border-white/[0.07] relative drag-region bg-[#0a0d15]/80 backdrop-blur-2xl shrink-0">
+            <!-- Window Controls -->
+            <div class="flex items-center space-x-1.5 mb-6 no-drag">
+                <button id="win-close" aria-label="Fermer la fenêtre" data-i18n-aria-label="win.close" class="win-close group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#ff5f57] group-hover:scale-110 transition-transform"></span>
+                </button>
+                <button id="win-min" aria-label="Réduire la fenêtre" data-i18n-aria-label="win.minimize" class="win-min group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#febc2e] group-hover:scale-110 transition-transform"></span>
+                </button>
+                <button id="win-max" aria-label="Agrandir la fenêtre" data-i18n-aria-label="win.maximize" class="win-max group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#28c840] group-hover:scale-110 transition-transform"></span>
+                </button>
+            </div>
+
+            <!-- Brand Identity -->
+            <div class="flex items-center space-x-3 mb-7 px-1">
+                <div class="size-10 bg-indigo-500/15 shadow-beautiful-sm rounded-xl flex items-center justify-center p-1.5 shrink-0">
+                    <img src="kore_icon.ico" alt="KORE" class="size-full object-contain rounded-lg">
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base font-extrabold text-white">KORE</h2>
+                        <span id="app-version-display" class="text-[11px] bg-white/[0.07] text-indigo-300 px-1.5 py-0.5 rounded-md font-mono font-semibold tabular-nums select-none">v...</span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-medium truncate">Runtime Engine</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-grow space-y-1.5 no-drag" aria-label="Navigation principale" data-i18n-aria-label="nav.aria">
+                <button id="nav-play" class="w-full flex items-center space-x-3.5 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors text-xs font-semibold nav-active">
+                    <svg class="size-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span data-i18n="nav.play">Jouer</span>
+                </button>
+
+                <button id="nav-server" class="w-full flex items-center space-x-3.5 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors text-xs font-semibold">
+                    <svg class="size-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+                    <span data-i18n="nav.server">Serveur hôte</span>
+                </button>
+
+                <button id="nav-settings" class="w-full flex items-center space-x-3.5 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors text-xs font-semibold">
+                    <svg class="size-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                    <span data-i18n="nav.settings">Réglages…</span>
+                </button>
+            </nav>
+
+            <!-- Profile Card with Login Button & Dropdown -->
+            <div class="mt-auto pt-3 border-t border-white/[0.07] relative no-drag">
+                <button id="btn-sidebar-login" class="btn-primary-action w-full text-white text-xs font-semibold py-2.5 px-3.5 rounded-xl mb-2.5 flex items-center justify-center gap-2">
+                    <svg class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                    <span data-i18n="profile.login">Se connecter</span>
+                </button>
+
+                <div id="btn-profile" role="button" tabindex="0" aria-label="Ouvrir le menu profil" data-i18n-aria-label="profile.openMenuAria" class="flex items-center space-x-3 cursor-pointer bg-[#121724] hover:bg-[#171e2f] shadow-beautiful-sm p-2.5 rounded-xl transition-colors select-none">
+                    <div class="size-9 rounded-lg border border-indigo-400/50 p-0.5 relative shrink-0">
+                        <img id="user-avatar" src="https://placehold.co/100x100/4f46e5/ffffff?text=U" alt="Avatar" class="size-full rounded-[6px] object-cover">
+                        <div id="profile-status-dot" class="absolute -bottom-0.5 -right-0.5 size-2.5 bg-slate-500 rounded-full border-2 border-[#07090e]"></div>
+                    </div>
+                    <div class="overflow-hidden flex-grow">
+                        <p id="profile-name" class="text-white font-semibold text-xs truncate" data-i18n="profile.notConnected">Non connecté</p>
+                        <p id="profile-status-text" class="text-slate-400 text-[11px] font-medium" data-i18n="profile.loginRequired">Connexion requise</p>
+                    </div>
+                    <svg class="size-4 text-white/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+
+                <!-- Dropdown Menu -->
+                <div id="profile-dropdown" class="absolute bottom-full left-0 w-full mb-2 hidden glass shadow-beautiful-lg rounded-xl overflow-hidden z-50">
+                    <button id="btn-open-admin" class="w-full text-left px-4 py-3 text-white/80 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-3 text-xs font-semibold border-b border-white/[0.07]">
+                        <svg class="size-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span data-i18n="profile.admin">Administration…</span>
+                    </button>
+                    <button id="btn-logout" class="hidden w-full text-left px-4 py-3 text-red-400 hover:text-white hover:bg-red-500/20 transition-colors flex items-center gap-3 text-xs font-semibold">
+                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <span data-i18n="profile.logout">Se déconnecter</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN STAGE -->
+        <main class="flex-grow flex flex-col min-w-0 relative">
+
+            <!-- DEBUG OVERLAY -->
+            <div id="debug-overlay" class="absolute inset-0 bg-[#07090e]/95 backdrop-blur-xl z-40 hidden flex flex-col p-6 font-mono text-xs text-emerald-400 overflow-auto">
+                <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-3">
+                    <span class="font-bold text-white" data-i18n="debug.title">Journal système</span>
+                    <button id="btn-debug-close" class="px-3 py-1 rounded-lg bg-white/10 text-white hover:bg-red-500/20 hover:text-red-300" data-i18n="common.close">Fermer</button>
+                </div>
+                <div id="global-log-output" class="flex-grow overflow-auto custom-scroll"></div>
+            </div>
+
+            <!-- Top Drag Region -->
+            <div class="h-5 w-full drag-region shrink-0"></div>
+
+            <!-- SECTION PLAY -->
+            <div id="section-play" class="flex-grow flex flex-col px-6 pb-5 pt-1 justify-between overflow-y-auto custom-scroll animate-slide-up relative">
+
+                <!-- UPDATE BANNER -->
+                <div id="update-banner" class="hidden mb-3 p-3.5 rounded-2xl bg-indigo-950/90 shadow-beautiful-md flex items-center justify-between gap-4 animate-fade-in">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-indigo-500/20 rounded-xl text-indigo-300">
+                            <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold text-xs" data-i18n="update.title">Mise à jour disponible</h4>
+                            <p id="update-banner-text" class="text-indigo-200/80 text-xs" data-i18n="update.defaultText">Téléchargez la dernière version du launcher.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1.5">
+                        <button id="btn-start-update" class="px-4 py-1.5 bg-white text-indigo-950 hover:bg-indigo-50 text-xs font-bold rounded-xl transition-colors">
+                            <span data-i18n="update.btn">Mettre à jour</span>
+                        </button>
+                        <div id="update-progress-container" class="hidden w-28 h-1 bg-black/40 rounded-full overflow-hidden">
+                            <div id="update-progress-bar" class="h-full bg-indigo-400 transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. HERO STAGE BANNER -->
+                <div class="hero-stage shadow-beautiful-lg rounded-2xl p-6 flex flex-col justify-between min-h-[245px] corner-squares">
+                    <span class="corner top-left"></span>
+                    <span class="corner top-right"></span>
+                    <span class="corner bottom-left"></span>
+                    <span class="corner bottom-right"></span>
+
+                    <div class="absolute inset-0 hero-grid pointer-events-none"></div>
+                    <div class="absolute right-8 top-1/2 -translate-y-1/2 size-28 rounded-2xl bg-white/[0.03] shadow-beautiful-md backdrop-blur-md flex items-center justify-center p-5 pointer-events-none">
+                        <img src="kore_icon.ico" alt="" class="size-full object-contain">
+                    </div>
+
+                    <div class="relative z-10 flex items-center gap-2">
+                        <p class="text-white/50 text-xs font-medium bg-white/[0.06] shadow-beautiful-sm px-3 py-1 rounded-full tabular-nums">
+                            <span data-i18n="play.versionLabel">Version</span> <span class="text-indigo-300 font-mono font-semibold">—</span>
+                        </p>
+                        <div class="bg-white/[0.06] shadow-beautiful-sm px-3 py-1 rounded-full flex items-center gap-1.5">
+                            <span class="text-xs text-slate-400" data-i18n="play.serverLabel">Serveur :</span>
+                            <span id="status-lock-text" class="text-xs text-white/60 font-semibold" data-i18n="common.checking">Vérification…</span>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 my-auto py-3 max-w-[395px]">
+                        <h1 class="text-3xl font-extrabold text-white leading-tight text-balance" data-i18n="play.heroTitle">Prêt pour l'aventure ?</h1>
+                        <p class="text-slate-300/80 text-xs mt-1.5 leading-relaxed text-pretty">
+                            <span data-i18n="play.heroSubtitle">Vos mods, configurations et mondes sont vérifiés automatiquement depuis le cloud KORE avant chaque lancement.</span>
+                        </p>
+                    </div>
+
+                    <!-- Progress Status Bar (Only shown when actively launching/downloading) -->
+                    <div id="recreation-container" class="relative z-10 w-full hidden pt-2">
+                        <div class="px-3.5 py-2 rounded-xl bg-[#07090e]/85 shadow-beautiful-sm backdrop-blur-md flex items-center gap-2.5">
+                            <div class="size-3.5 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin shrink-0"></div>
+                            <p id="progress-text" class="text-indigo-200 text-xs font-mono font-medium truncate tabular-nums" data-i18n="play.init">Initialisation...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. MULTIPLAYER P2P BAR (Clean single card, no filler local files card) -->
+                <div class="glass-card glass-card-interactive shadow-beautiful-md rounded-2xl p-4 my-3.5 relative z-20 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="size-10 rounded-xl bg-indigo-500/15 shadow-beautiful-sm flex items-center justify-center text-indigo-400 shrink-0">
+                                <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-white text-xs font-bold" data-i18n="p2p.title">Session multijoueur P2P</h3>
+                                <p class="text-slate-400 text-xs truncate"><span data-i18n="p2p.subtitle">Ajoute automatiquement l'adresse de l'hôte dans votre menu Multijoueur</span></p>
+                            </div>
+                        </div>
+
+                        <button id="btn-p2p-join" disabled class="shrink-0 bg-white/[0.08] hover:bg-white/[0.14] disabled:bg-white/[0.03] disabled:text-slate-500 disabled:cursor-not-allowed text-white shadow-beautiful-sm px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                            <span id="p2p-join-btn-text" data-i18n="p2p.searching">Recherche de l'hôte...</span>
+                        </button>
+                    </div>
+
+                    <div id="p2p-join-status" class="hidden flex flex-col items-center gap-1 p-2 bg-[#07090e] rounded-xl shadow-beautiful-sm">
+                        <p id="p2p-join-msg" class="text-indigo-300 text-xs font-medium text-center" data-i18n="p2p.connecting">Connexion en cours...</p>
+                        <p id="p2p-success-msg" class="text-emerald-400 text-xs font-semibold text-center hidden" data-i18n="p2p.added">Serveur ajouté au menu Multijoueur !</p>
+                    </div>
+                </div>
+
+                <!-- Progressive Blur Layer behind Bottom Dock -->
+                <div class="gradient-blur-bottom">
+                    <div></div><div></div><div></div>
+                </div>
+
+                <!-- 3. FLOATING BOTTOM LAUNCH DOCK (Modpack Selector + Folder/Uninstall Icons + Launch Button) -->
+                <div class="glass shadow-beautiful-lg rounded-2xl p-3.5 px-4 flex items-center justify-between gap-4 relative z-20">
+                    <!-- Modpack Selector + Quick Folder/Uninstall Actions -->
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="size-10 rounded-xl bg-indigo-500/15 shadow-beautiful-sm flex items-center justify-center text-indigo-300 shrink-0">
+                            <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        </div>
+                        <div class="min-w-0 pr-1">
+                            <span class="text-xs font-medium text-slate-400 block" data-i18n="play.activeModpack">Modpack actif</span>
+                            <select id="main-modpack-select" aria-label="Sélectionner le modpack actif" data-i18n-aria-label="play.selectModpackAria" class="bg-[#0d111a] text-white text-sm font-bold rounded-lg px-2 py-0.5 -ml-2 outline-none cursor-pointer max-w-[180px] truncate">
+                                <option value="" data-i18n="common.loadingDots">Chargement...</option>
+                            </select>
+                        </div>
+
+                        <!-- Folder & Uninstall Icon Buttons right beside the Modpack they control -->
+                        <div class="flex items-center gap-1 pl-2 border-l border-white/[0.08]">
+                            <button id="btn-open-folder" aria-label="Ouvrir le dossier du jeu" data-i18n-aria-label="play.openFolderAria" class="size-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] shadow-beautiful-sm text-slate-300 hover:text-white transition-colors flex items-center justify-center" title="Ouvrir le dossier du modpack" data-i18n-title="play.openFolderTitle">
+                                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                            </button>
+                            <button id="btn-uninstall-pack" aria-label="Désinstaller ce modpack localement" data-i18n-aria-label="play.uninstallAria" class="size-8 rounded-xl bg-white/[0.05] hover:bg-red-500/20 shadow-beautiful-sm text-slate-300 hover:text-red-400 transition-colors flex items-center justify-center" title="Désinstaller ce modpack" data-i18n-title="play.uninstallTitle">
+                                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Primary Launch CTA -->
+                    <button id="btn-play-client" disabled class="shrink-0 min-w-[205px] disabled:opacity-40 disabled:cursor-not-allowed" title="Connectez-vous pour lancer le jeu" data-i18n-title="play.launchBtnTitleLogin">
+                        <div class="btn-primary-action text-white font-bold py-3.5 px-7 rounded-xl text-sm flex items-center justify-center gap-2.5">
+                            <span data-i18n="play.launchBtn">Lancer le jeu</span>
+                            <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- SECTION SERVER (Hidden) -->
+            <div id="section-server" class="flex-grow flex flex-col px-6 pb-5 pt-1 overflow-hidden hidden animate-slide-up">
+
+                <div class="glass-card shadow-beautiful-md p-4 rounded-2xl flex items-center justify-between gap-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <button id="btn-start-server" disabled class="btn-primary-action px-5 py-3 rounded-xl flex items-center space-x-2.5 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed" title="Connectez-vous pour héberger une session" data-i18n-title="server.hostTitleLogin">
+                            <span data-i18n="server.hostBtn">Héberger la session (Host)</span>
+                        </button>
+                        <div>
+                            <h3 class="text-xs font-bold text-white" data-i18n="server.cardTitle">Serveur local synchronisé</h3>
+                            <p class="text-xs text-slate-400" data-i18n="server.cardSubtitle">Récupère la dernière sauvegarde SFTP et ouvre le tunnel réseau (P2P + relais SSH).</p>
+                        </div>
+                    </div>
+
+                    <button id="btn-debug-toggle" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/10 shadow-beautiful-sm text-xs font-mono font-semibold text-slate-300 hover:text-white transition-colors" data-i18n="server.logBtn">
+                        Journal
+                    </button>
+                </div>
+
+                <!-- BARRE DE PROGRESSION TRANSFERT SERVEUR (Upload / Download) -->
+                <div id="server-transfer-progress" class="hidden glass-card shadow-beautiful-md px-4 py-3 rounded-2xl mb-3 space-y-2 animate-fade-in">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="server-transfer-spinner" class="size-3.5 border-2 border-indigo-400/30 border-t-indigo-400 rounded-full animate-spin shrink-0"></span>
+                            <span id="server-transfer-label" class="text-xs font-semibold text-white truncate" data-i18n="server.syncing">Synchronisation en cours...</span>
+                            <span id="server-transfer-file" class="text-[11px] font-mono text-slate-400 truncate max-w-[170px]"></span>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0 tabular-nums">
+                            <span id="server-transfer-stats" class="text-[11px] font-mono text-slate-400"></span>
+                            <span id="server-transfer-percent" class="text-xs font-mono font-bold text-indigo-300">0%</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2 bg-[#07090e] rounded-full overflow-hidden shadow-beautiful-sm">
+                        <div id="server-transfer-bar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- CONSOLE -->
+                <div class="glass-card shadow-beautiful-lg flex-grow rounded-2xl flex flex-col overflow-hidden relative bg-[#07090e]">
+                    <div class="px-5 py-3 flex justify-between items-center border-b border-white/[0.07] bg-white/[0.02]">
+                        <span class="text-xs font-semibold text-slate-300" data-i18n="server.terminalTitle">Terminal serveur local</span>
+
+                        <div id="stop-overlay" class="hidden">
+                            <button id="btn-stop-sync" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white px-3.5 py-1 rounded-xl text-xs font-semibold shadow-beautiful-sm transition-colors flex items-center gap-1.5">
+                                <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+                                <span data-i18n="server.stopAndSave">Arrêter &amp; sauvegarder</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="console-output" class="flex-grow p-4 overflow-y-auto custom-scroll terminal-output">
+                        <div class="text-slate-500 italic" data-i18n="server.terminalPlaceholder">Cliquez sur « Héberger la session » pour démarrer le serveur local.</div>
+                    </div>
+
+                    <form id="console-input-form" class="hidden border-t border-white/10 p-2.5 flex items-center bg-[#0a0d15]">
+                        <span class="text-indigo-400 px-2 font-mono text-xs">&gt;</span>
+                        <input type="text" id="console-input" class="bg-transparent w-full text-white outline-none font-mono text-xs" placeholder="Entrez une commande serveur..." data-i18n-placeholder="server.cmdPlaceholder" autocomplete="off">
+                        <button type="submit" aria-label="Envoyer la commande" data-i18n-aria-label="server.sendCmdAria" class="px-3 text-white/40 hover:text-white transition-colors">
+                            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg p-6 rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll animate-slide-up">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-white" data-i18n="settings.title">Réglages</h3>
+                <button id="btn-close-settings" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold py-1.5 px-4 rounded-xl transition-colors" data-i18n="common.close">
+                    Fermer
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="glass-card shadow-beautiful-md p-4 rounded-2xl">
+                    <div class="flex justify-between items-center text-white mb-2.5">
+                        <label for="slider-ram-client" class="text-xs font-semibold" data-i18n="settings.ramClient">RAM Client (Jeu)</label>
+                        <span id="val-ram-client" class="text-indigo-300 text-xs font-mono font-bold bg-indigo-500/15 shadow-beautiful-sm px-2.5 py-0.5 rounded-lg tabular-nums">4G</span>
+                    </div>
+                    <input type="range" id="slider-ram-client" min="2" max="16" step="1" value="4" class="w-full cursor-pointer">
+                </div>
+
+                <div class="glass-card shadow-beautiful-md p-4 rounded-2xl">
+                    <div class="flex justify-between items-center text-white mb-2.5">
+                        <label for="slider-ram-server" class="text-xs font-semibold" data-i18n="settings.ramServer">RAM Serveur (Host)</label>
+                        <span id="val-ram-server" class="text-indigo-300 text-xs font-mono font-bold bg-indigo-500/15 shadow-beautiful-sm px-2.5 py-0.5 rounded-lg tabular-nums">4G</span>
+                    </div>
+                    <input type="range" id="slider-ram-server" min="2" max="16" step="1" value="4" class="w-full cursor-pointer">
+                    <p class="text-xs text-slate-400 mt-2" data-i18n-html="settings.ramServerHint">Modifie automatiquement <code class="font-mono text-indigo-300">user_jvm_args.txt</code>.</p>
+                </div>
+
+                <div class="glass-card shadow-beautiful-md p-4 rounded-2xl">
+                    <div class="flex justify-between items-center text-white mb-1.5">
+                        <label class="text-xs font-semibold" data-i18n="settings.languageLabel">Langue</label>
+                        <div class="inline-flex bg-[#07090e] p-0.5 rounded-lg shadow-beautiful-sm">
+                            <button id="btn-lang-fr" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-600 text-white transition-colors" data-i18n="settings.langFr">Français</button>
+                            <button id="btn-lang-en" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-i18n="settings.langEn">English</button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400" data-i18n="settings.languageHint">Détection automatique au premier lancement (français ou anglais par défaut).</p>
+                </div>
+
+                <div class="glass-card shadow-beautiful-md p-4 rounded-2xl">
+                    <div class="flex justify-between items-center text-white mb-1">
+                        <label class="text-xs font-semibold" data-i18n="settings.sshTitle">Configuration SSH / SFTP</label>
+                        <span id="settings-ssh-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">…</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-3" data-i18n-html="settings.sshHint">Importer un fichier scellé <code class="font-mono text-indigo-300">.kore</code> ou <code class="font-mono text-indigo-300">config.json</code> (clé protégée par coffre système).</p>
+                    <button id="btn-load-config" class="btn-primary-action w-full text-white text-xs font-semibold py-3 rounded-xl flex items-center justify-center gap-2">
+                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span data-i18n="settings.sshImportBtn">Importer une configuration (.kore / .json)…</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="i18n-renderer.js"></script>
+    <script src="renderer.js"></script>
+</body>
+</html>

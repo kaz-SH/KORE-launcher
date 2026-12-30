@@ -1,0 +1,72 @@
+{
+  "name": "kore-launcher",
+  "version": "10.6.2",
+  "description": "Launcher Minecraft SFTP Sync KORE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "build": "electron-builder",
+    "seal-config": "node scripts/seal-config.js"
+  },
+  "dependencies": {
+    "hyperdht": "^6.37.0",
+    "hyperswarm": "^4.17.2",
+    "minecraft-launcher-core": "^3.18.2",
+    "msmc": "^4.0.0",
+    "multiplex": "^6.7.0",
+    "prismarine-nbt": "^2.8.0",
+    "semver": "^7.8.6",
+    "ssh2": "^1.17.0",
+    "ssh2-sftp-client": "^9.0.0",
+    "tree-kill": "^1.2.2"
+  },
+  "author": "kaz-SH",
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.kore.launcher",
+    "productName": "KORE Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "kore_icon.ico",
+      "artifactName": "KORE-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KORE Launcher",
+      "perMachine": false,
+      "include": "build/installer.nsh",
+      "installerIcon": "kore_icon.ico",
+      "uninstallerIcon": "kore_icon.ico"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-prompt.js",
+      "renderer.js",
+      "shsp.js",
+      "security.js",
+      "NetworkClient.js",
+      "i18n.js",
+      "i18n-renderer.js",
+      "locales/**/*",
+      "index.html",
+      "prompt-code.html",
+      "style.css",
+      "kore_icon.ico",
+      "package.json",
+      "LICENSE",
+      "NOTICE",
+      "node_modules/**/*"
+    ]
+  }
+}

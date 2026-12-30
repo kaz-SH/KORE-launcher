@@ -1,0 +1,28 @@
+services:
+  kore-server:
+    image: ghcr.io/kaz-sh/kore-server:latest
+    # Décommentez la ligne suivante pour construire l'image localement au lieu de la télécharger
+    # build: .
+    container_name: kore-server
+    restart: unless-stopped
+    ports:
+      # Port 2222 sur la VM -> port 22 dans le conteneur (évite tout conflit avec le SSH port 22 de la VM)
+      - "${KORE_PUBLIC_PORT:-2222}:22"
+    environment:
+      # IP publique ou nom de domaine de votre VM (laisser vide pour auto-détection au 1er démarrage)
+      - KORE_HOST=${KORE_HOST:-}
+      - KORE_PUBLIC_PORT=${KORE_PUBLIC_PORT:-2222}
+      # Mot de passe initial du Panel Admin (stocké dans /serveur/mdp.txt au 1er démarrage)
+      - KORE_ADMIN_PASSWORD=${KORE_ADMIN_PASSWORD:-admin}
+      # Optionnel : code d'activation demandé aux joueurs lors de l'import du fichier kore-config.kore
+      - KORE_ACTIVATION_CODE=${KORE_ACTIVATION_CODE:-}
+      # Optionnel : fournir votre propre clé publique SSH (sinon une paire Ed25519 + .kore est générée auto)
+      - KORE_SSH_PUBLIC_KEY=${KORE_SSH_PUBLIC_KEY:-}
+      # Optionnel (désactivé par défaut) : keepalive CPU léger avec pause auto dès qu'un launcher est connecté
+      - KORE_KEEPALIVE=${KORE_KEEPALIVE:-false}
+      - KORE_KEEPALIVE_LOAD=${KORE_KEEPALIVE_LOAD:-30}
+    volumes:
+      - ./data/serveur:/srv/kore/serveur
+      - ./data/host_keys:/etc/ssh/host_keys
+      - ./data/keys:/keys
+      - ./output:/output

@@ -1,0 +1,56 @@
+KORE Launcher
+Copyright (C) 2026 kaz-SH
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program (see the LICENSE file). If not, see
+<https://www.gnu.org/licenses/>.
+
+Source Code (AGPL-3.0 Section 13 - Remote Network Interaction):
+The complete corresponding source code of KORE Launcher and its Docker server
+component is available at:
+https://github.com/kaz-SH/KORE-launcher
+
+Modifying This Software (AGPL-3.0 Section 5):
+If you modify this software, you must preserve this copyright and license
+notice, document prominent notices stating that you changed the files and
+the date of any change, and distribute the modified work — as well as any larger work incorporating
+code from KORE Launcher — under the GNU Affero General Public License v3.0
+(or later).
+
+Third-Party Dependencies:
+All npm dependencies used by KORE Launcher are distributed under permissive
+licenses compatible with AGPL-3.0 (none are licensed under AGPL, GPL, or LGPL).
+Their original license notices remain preserved in `node_modules/` and in
+Electron's bundled `LICENSES.chromium.html`.
+
+- Runtime & UI:
+  - electron (MIT)
+  - hyperswarm (MIT)
+  - hyperdht (MIT)
+  - minecraft-launcher-core (MIT)
+  - msmc (MIT)
+  - prismarine-nbt (MIT)
+  - ssh2 (MIT)
+  - ssh2-sftp-client (Apache-2.0)
+  - tree-kill (MIT)
+  - multiplex (BSD-2-Clause)
+  - semver (ISC)
+  - TailwindCSS (MIT)
+  - Plus Jakarta Sans font (SIL OFL 1.1)
+- Build tool (development):
+  - electron-builder (MIT)
+- Docker server base (`node:22-alpine`):
+  - Node.js (MIT)
+  - OpenSSH (BSD)
+  - curl (MIT/curl)
+  - Alpine Linux / BusyBox (GPL-2.0-only system tools, invoked as separate OS utilities)
