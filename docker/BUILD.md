@@ -139,7 +139,7 @@ Connecté en SSH sur la VM Oracle :
 sudo docker pull ghcr.io/kaz-sh/kore-server:latest
 sudo docker rm -f kore
 ```
-Puis relancez la commande `sudo docker run ...` de l'Étape 4.2 dans [`README.md`](./README.md).
+Puis relancez la commande `sudo docker run ...` de l'Étape 4.2 dans [`README.md`](../README.md).
 
 *(Si un ancien dossier vide `Default` traînait sur un serveur créé avant la suppression du modpack par défaut : `sudo docker exec kore rm -rf /srv/kore/serveur/modpacks/Default`.)*
 

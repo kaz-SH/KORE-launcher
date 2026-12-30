@@ -31,6 +31,28 @@ The full documentation (player setup, administrator Oracle Cloud + Docker guide,
 
 ---
 
+## Threat Model & Scope
+
+**KORE Launcher is built for a trusted group of friends**, not for a public server open to strangers:
+
+* **Shared SSH key**: all players in a group use the `kore_sftp` key jailed in an `internal-sftp` chroot (`ChrootDirectory /srv/kore`, no interactive shell). Any member holding the `.kore` file still has that account's SFTP permissions (backups, `mdp.txt`, `launcher_update/`).
+* **`.kore` sealing**: without an activation code or a custom `KORE_SEAL_SECRET` environment variable, the default domain key in this repository primarily prevents accidental leaks (plaintext files on disk or in Discord). For strong encryption, always set an **activation code** when exporting.
+* **Local & Electron security**: once imported, credentials are stored via **Windows DPAPI** (`safeStorage`) + AES-256-GCM, the SFTP engine runs **100% in memory**, the renderer is isolated (`contextIsolation`, `sandbox`, IPC allowlist in `src/preload/main.js`), and Tailwind CSS is compiled locally (no remote CDN script).
+
+---
+
+## 🏗️ Architecture & Tests
+
+* **`src/main/`**: Electron main process and domain IPC handlers (`src/main/ipc/`).
+* **`src/preload/`**: strictly allowlisted `contextBridge` bridges (`main.js`, `prompt.js`).
+* **`src/renderer/`**: HTML views, styles (**Tailwind CSS v3** compiled locally via `npm run build:css`), and modular UI/admin scripts (`js/`, `js/admin/`).
+* **`src/sftp/`**: native in-memory SFTP engine, cached MD5 checksums, and differential sync (`hardlink@openssh.com`).
+* **`src/security/`**: local DPAPI + AES-256-GCM vault and `.kore` bundle sealing.
+* **`src/network/`**: Dual-Stack Hyperswarm P2P + Reverse SSH relay.
+* **Unit tests**: `npm test` (built-in `node:test`, zero extra dependencies) — crypto/`.kore` sealing, checksums & diff, SSH error classification, Docker keepalive, and IPC contract checks.
+
+---
+
 ## 📄 License
 
 **KORE Launcher** — Copyright © 2026 **kaz-SH**

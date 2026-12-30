@@ -31,6 +31,28 @@ La documentation complète (installation joueur, mise en place administrateur Or
 
 ---
 
+## Modèle de menace & limites
+
+**KORE Launcher est conçu pour un groupe d'amis de confiance**, pas pour un serveur public ouvert à des inconnus :
+
+* **Clé SSH partagée** : tous les joueurs du même groupe utilisent la clé `kore_sftp` enfermée dans un chroot `internal-sftp` (`ChrootDirectory /srv/kore`, aucun shell interactif). Un membre malveillant disposant du fichier `.kore` conserve néanmoins les droits SFTP associés à ce compte (sauvegardes, `mdp.txt`, `launcher_update/`).
+* **Scellement `.kore`** : sans code d'activation ni variable d'environnement `KORE_SEAL_SECRET` personnalisée, la clé de domaine par défaut présente dans le dépôt sert avant tout à éviter les fuites accidentelles (fichiers en clair sur le PC ou dans un salon Discord). Pour un chiffrement fort, définissez un **code d'activation** lors de l'export.
+* **Sécurité locale & Electron** : une fois importée, la configuration est stockée localement via **Windows DPAPI** (`safeStorage`) + AES-256-GCM, le moteur SFTP tourne **100 % en mémoire**, le renderer est isolé (`contextIsolation`, `sandbox`, whitelist IPC dans `src/preload/main.js`) et Tailwind CSS est compilé localement (aucun script CDN distant).
+
+---
+
+## 🏗️ Architecture & Tests
+
+* **`src/main/`** : processus principal Electron et handlers IPC par domaine (`src/main/ipc/`).
+* **`src/preload/`** : ponts `contextBridge` à whitelist stricte (`main.js`, `prompt.js`).
+* **`src/renderer/`** : vues HTML, styles (**Tailwind CSS v3** compilé localement via `npm run build:css`) et modules JS découpés par vue et onglet admin (`js/`, `js/admin/`).
+* **`src/sftp/`** : moteur SFTP natif en mémoire, empreintes MD5 avec cache local et synchro différentielle (`hardlink@openssh.com`).
+* **`src/security/`** : coffre local DPAPI + AES-256-GCM et scellement `.kore`.
+* **`src/network/`** : P2P Hyperswarm Dual-Stack + relais Reverse SSH.
+* **Tests unitaires** : `npm test` (`node:test` natif, sans dépendance externe) — crypto/scellement `.kore`, checksums & diff, classification erreurs SSH, keepalive Docker et contrat IPC.
+
+---
+
 ## 📄 Licence
 
 **KORE Launcher** — Copyright © 2026 **kaz-SH**

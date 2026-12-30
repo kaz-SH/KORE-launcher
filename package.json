@@ -2,10 +2,15 @@
   "name": "kore-launcher",
   "version": "10.6.2",
   "description": "Launcher Minecraft SFTP Sync KORE",
-  "main": "main.js",
+  "main": "src/main/index.js",
   "scripts": {
+    "build:css": "tailwindcss -i ./src/renderer/styles/input.css -o ./src/renderer/styles/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./src/renderer/styles/input.css -o ./src/renderer/styles/tailwind.css --watch",
+    "prestart": "npm run build:css",
     "start": "electron . --no-sandbox",
+    "prebuild": "npm run build:css",
     "build": "electron-builder",
+    "test": "node --test tests/*.test.js",
     "seal-config": "node scripts/seal-config.js"
   },
   "dependencies": {
@@ -24,7 +29,8 @@
   "license": "AGPL-3.0-or-later",
   "devDependencies": {
     "electron": "^45.8.2",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "tailwindcss": "^3.4.19"
   },
   "build": {
     "appId": "com.kore.launcher",
@@ -49,16 +55,8 @@
       "uninstallerIcon": "kore_icon.ico"
     },
     "files": [
-      "main.js",
-      "preload.js",
-      "preload-prompt.js",
-      "renderer.js",
-      "shsp.js",
-      "security.js",
-      "NetworkClient.js",
-      "index.html",
-      "prompt-code.html",
-      "style.css",
+      "src/**/*",
+      "!src/renderer/styles/input.css",
       "kore_icon.ico",
       "package.json",
       "LICENSE",

@@ -15,5 +15,7 @@ docker/data/
 docker/output/
 docker/.env
 node_modules/
+dist/
+src/renderer/styles/tailwind.css
 .DS_Store
 *.log

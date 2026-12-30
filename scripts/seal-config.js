@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { utils: sshUtils } = require('ssh2');
-const { sealConfigBundle, validateConfig } = require('../security');
+const { sealConfigBundle, validateConfig } = require('../src/security');
 
 function parseArgs(argv) {
     const args = {};

@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const b4a = require('b4a');
 const multiplex = require('multiplex');
 const { Client: SshClient } = require('ssh2');
-const { buildSshConnectOptions } = require('./security');
+const { buildSshConnectOptions } = require('../security');
 
 class NetworkClient {
     constructor(logger = console.log) {
