@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'refactor/**'
+      - 'feat/**'
+      - 'fix/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build CSS, syntax & tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: Build Tailwind CSS
+        run: |
+          npm run build:css
+          test -s src/renderer/styles/tailwind.css
+
+      - name: Syntax check JavaScript files
+        run: |
+          find src scripts tests docker -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Run unit tests
+        run: npm test

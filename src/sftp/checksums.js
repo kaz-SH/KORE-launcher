@@ -6,7 +6,15 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { app } = require('electron');
+let electronApp = null;
+try {
+    const electron = require('electron');
+    if (electron && typeof electron === 'object') {
+        electronApp = electron.app || null;
+    }
+} catch (_) {
+    // Exécution CLI / tests unitaires hors Electron
+}
 const i18n = require('../i18n');
 
 function formatSize(bytes) {
@@ -268,7 +276,7 @@ function diffChecksums(localMap = {}, remoteMap = {}) {
 const checksumMethods = {
     _getChecksumCachePath(dirPath) {
         const key = crypto.createHash('md5').update(path.resolve(dirPath).toLowerCase()).digest('hex');
-        return path.join(app.getPath('userData'), 'checksum_cache', `${key}.json`);
+        return path.join(electronApp.getPath('userData'), 'checksum_cache', `${key}.json`);
     },
 
     _loadChecksumCache(cachePath) {
@@ -300,7 +308,7 @@ const checksumMethods = {
         await this.ensureMain();
         const remoteChecksumsPath = `${remoteSaveDir}/checksums.json`;
         if (!(await this.mainSftp.exists(remoteChecksumsPath))) return;
-        const tempPath = path.join(app.getPath('userData'), `temp_srv_mods_chk_${Date.now()}.json`);
+        const tempPath = path.join(electronApp.getPath('userData'), `temp_srv_mods_chk_${Date.now()}.json`);
         try {
             await this.mainSftp.get(remoteChecksumsPath, tempPath);
             const checksums = JSON.parse(fs.readFileSync(tempPath, 'utf8'));

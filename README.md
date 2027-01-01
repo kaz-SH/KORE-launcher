@@ -2,7 +2,7 @@
 
 **🇫🇷 Français** · [🇬🇧 English](./README.en.md)
 
-[![Licence : AGPL v3](https://img.shields.io/badge/Licence-AGPL%20v3-blue.svg)](./LICENSE)
+[![Licence : AGPL v3](https://img.shields.io/badge/Licence-AGPL%20v3-blue.svg)](./LICENSE) [![CI](https://github.com/kaz-SH/KORE-launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/kaz-SH/KORE-launcher/actions/workflows/ci.yml)
 
 > **ℹ️ Transparence & Contributions** : l'intégralité du code de ce projet a été **générée par IA**. Il est donc tout à fait normal qu'il reste quelques bugs ou imperfections — si vous souhaitez signaler un problème ou **contribuer**, c'est avec grand plaisir !
 
