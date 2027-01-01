@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state } = ui;
+    const { ipc, dom, state, t } = ui;
 
     function loadSettings() {
         const sRam = localStorage.getItem('kore_ram_server') || '4';
@@ -25,13 +25,13 @@
 
             badges.forEach((badge) => {
                 if (!config) {
-                    badge.textContent = 'Non configuré';
+                    badge.textContent = t('ssh.badgeUnconfigured');
                     badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300';
                 } else if (config.authMethod === 'ssh-key') {
-                    badge.textContent = config.dpapiProtected ? 'Clé SSH • Coffre DPAPI' : 'Clé SSH • Chiffré';
+                    badge.textContent = config.dpapiProtected ? t('ssh.badgeKeyDpapi') : t('ssh.badgeKeyEncrypted');
                     badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
                 } else {
-                    badge.textContent = 'Mot de passe (hérité)';
+                    badge.textContent = t('ssh.badgePasswordLegacy');
                     badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
                 }
             });
@@ -96,9 +96,9 @@
                 const res = await ipc.invoke('import-new-config');
                 if (res.success) {
                     const authLabel = res.authMethod === 'ssh-key'
-                        ? 'Authentification par clé SSH activée et chiffrée (DPAPI).'
-                        : 'Authentification enregistrée et chiffrée.';
-                    alert(`Configuration importée et vérifiée avec succès.\n${authLabel}`);
+                        ? t('ssh.importSuccessDpapi')
+                        : t('ssh.importSuccessLegacy');
+                    alert(t('ssh.importSuccess', { authLabel }));
                     await refreshSshSecurityBadges();
                     state.sshConnected = true;
                     state.consecutiveSshErrors = 0;
@@ -107,10 +107,10 @@
                     ui.syncModalBodyClass();
                     ui.startDashboardServices(true);
                 } else if (!res.cancelled) {
-                    alert('Erreur: ' + res.message);
+                    alert(t('common.errorPrefix', { message: res.message }));
                 }
             } catch (e) {
-                alert('Erreur: ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             } finally {
                 dom.btnLoadConfig.disabled = false;
                 dom.btnLoadConfig.innerHTML = originalText;
@@ -155,7 +155,7 @@
     if (dom.btnLoginOffline) {
         dom.btnLoginOffline.addEventListener('click', async () => {
             const pseudo = dom.inputOfflinePseudo.value.trim();
-            if (!pseudo) return alert('Veuillez entrer un pseudo.');
+            if  (!pseudo) return alert(t('login.enterUsername'));
 
             dom.offlineForm.classList.add('hidden');
             dom.loginLoader.classList.remove('hidden');
@@ -167,7 +167,7 @@
                 resetLoginModalState();
                 ui.syncModalBodyClass();
             } else {
-                alert('Erreur: ' + res.error);
+                alert(t('common.errorPrefix', { message: res.error }));
                 dom.offlineForm.classList.remove('hidden');
                 dom.loginLoader.classList.add('hidden');
             }
@@ -186,7 +186,7 @@
                 resetLoginModalState();
                 ui.syncModalBodyClass();
             } else {
-                alert('Erreur Connexion: ' + res.error);
+                alert(t('login.errorPrefix', { message: res.error }));
                 dom.btnLogin.classList.remove('hidden');
                 dom.loginLoader.classList.add('hidden');
             }
@@ -197,22 +197,22 @@
         dom.btnSshLoadConfig.addEventListener('click', async () => {
             const originalHtml = dom.btnSshLoadConfig.innerHTML;
             dom.btnSshLoadConfig.disabled = true;
-            dom.btnSshLoadConfig.innerHTML = '<span class="animate-pulse">Vérification…</span>';
+            dom.btnSshLoadConfig.innerHTML = `<span class="animate-pulse">${t('common.checking')}</span>`;
 
             try {
                 const res = await ipc.invoke('import-new-config');
                 if (res.success) {
                     const authLabel = res.authMethod === 'ssh-key'
-                        ? 'Authentification par clé SSH activée et chiffrée (DPAPI).'
-                        : 'Authentification enregistrée et chiffrée.';
-                    alert(`Configuration importée et vérifiée avec succès.\n${authLabel}`);
+                        ? t('ssh.importSuccessDpapi')
+                        : t('ssh.importSuccessLegacy');
+                    alert(t('ssh.importSuccess', { authLabel }));
                     state.sshConnected = true;
                     state.consecutiveSshErrors = 0;
                     ui.hideSshRequiredOverlay();
                     ui.startDashboardServices(true);
                 } else if (!res.cancelled) {
-                    if (dom.sshRequiredReason) dom.sshRequiredReason.textContent = res.message || 'Échec de l\'importation.';
-                    alert('Erreur : ' + res.message);
+                    if (dom.sshRequiredReason) dom.sshRequiredReason.textContent = res.message || t('ssh.importFailed');
+                    alert(t('common.errorPrefix', { message: res.message }));
                 }
             } catch (e) {
                 if (dom.sshRequiredReason) dom.sshRequiredReason.textContent = e.message;
@@ -228,7 +228,7 @@
         dom.btnSshRetry.addEventListener('click', async () => {
             const originalText = dom.btnSshRetry.textContent;
             dom.btnSshRetry.disabled = true;
-            dom.btnSshRetry.textContent = 'Test…';
+            dom.btnSshRetry.textContent = t('common.testing');
             try {
                 await ui.checkAndApplySshGate();
             } finally {
@@ -253,7 +253,7 @@
 
     if (dom.btnLogout) {
         dom.btnLogout.addEventListener('click', async () => {
-            if (!confirm('Se déconnecter ?')) return;
+            if (!confirm(t('profile.logoutConfirm'))) return;
             await ipc.invoke('logout').catch(() => {});
             if (dom.profileDropdown) dom.profileDropdown.classList.add('hidden');
             ui.updateAuthUI(null);

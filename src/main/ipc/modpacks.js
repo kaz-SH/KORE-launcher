@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { ipcMain, shell } = require('electron');
 const { log } = require('../state');
+const i18n = require('../../i18n');
 
 function registerModpackHandlers({ state, shsp }) {
     ipcMain.handle('list-modpacks', async () => {
@@ -30,7 +31,7 @@ function registerModpackHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('open-modpack-folder', async (_event, name) => {
-        if (!name) return { success: false, message: 'Aucun modpack sélectionné.' };
+        if (!name) return { success: false, message: i18n.t('modpack.noneSelected') };
         try {
             const minecraftPath = shsp.getLocalMinecraftPath(name);
             if (!fs.existsSync(minecraftPath)) {
@@ -45,13 +46,13 @@ function registerModpackHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('delete-local-modpack', async (_event, name) => {
-        if (!name) return { success: false, message: 'Aucun modpack sélectionné.' };
+        if (!name) return { success: false, message: i18n.t('modpack.noneSelected') };
         log(`Tentative de suppression locale du modpack: ${name}`);
 
         const packPath = shsp.getLocalModpackPath(name);
         if (!fs.existsSync(packPath)) {
             log(`Modpack "${name}" introuvable localement. Rien à faire.`);
-            return { success: true, message: 'Déjà désinstallé ou non présent.' };
+            return { success: true, message: i18n.t('modpack.alreadyUninstalled') };
         }
 
         try {
@@ -81,16 +82,16 @@ function registerModpackHandlers({ state, shsp }) {
 
     ipcMain.handle('force-unlock-modpack', async (_event, modpackName) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         const target = (typeof modpackName === 'string' && modpackName.trim())
             ? modpackName.trim()
             : shsp.currentModpack;
         if (!target) {
-            return { success: false, message: 'Aucun modpack sélectionné.' };
+            return { success: false, message: i18n.t('modpack.noneSelected') };
         }
         if (state.isServerProcessing && state.activeServerModpack === target) {
-            return { success: false, message: 'Ce PC héberge actuellement ce modpack. Utilisez « Arrêter & sauvegarder ».' };
+            return { success: false, message: i18n.t('server.localHostingLock') };
         }
         try {
             const res = await shsp.forceUnlockModpack(target);

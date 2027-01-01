@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state } = ui;
+    const { ipc, dom, state, t } = ui;
 
     const serverTransferBar = document.getElementById('server-transfer-bar');
     const serverTransferLabel = document.getElementById('server-transfer-label');
@@ -17,15 +17,15 @@
     function appendGlobalLog(msg) {
         if (!dom.globalLogOutput) return;
         const div = document.createElement('div');
-        div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        div.textContent = `[${window.KoreI18n ? window.KoreI18n.formatTime() : new Date().toLocaleTimeString()}] ${msg}`;
         div.className = 'mb-1 border-b border-green-900/30';
         dom.globalLogOutput.appendChild(div);
         dom.globalLogOutput.scrollTop = dom.globalLogOutput.scrollHeight;
     }
 
     function formatBytesFr(bytes) {
-        if (!bytes || bytes <= 0) return '0 o';
-        const units = ['o', 'Ko', 'Mo', 'Go'];
+        if (!bytes || bytes <= 0) return `0 ${t('units.b')}`;
+        const units = [t('units.b'), t('units.kb'), t('units.mb'), t('units.gb')];
         const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
         const val = bytes / Math.pow(1024, i);
         return `${val >= 100 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
@@ -33,7 +33,7 @@
 
     function updateProgress(percent, text) {
         if (state.isGameRunning) {
-            text = "Jeu en cours d'exécution";
+            text = t('play.gameRunning');
         }
         if (dom.progressContainer) dom.progressContainer.classList.remove('hidden');
         if (text && dom.progressText) dom.progressText.textContent = text;
@@ -61,7 +61,7 @@
         }
 
         if (serverTransferLabel) {
-            serverTransferLabel.textContent = data.label || (data.type === 'server-download' ? 'Téléchargement de la sauvegarde...' : 'Envoi de la sauvegarde...');
+            serverTransferLabel.textContent = data.label || (data.type === 'server-download' ? t('progress.serverDownload') : t('progress.serverUpload'));
         }
         if (serverTransferFile) {
             serverTransferFile.textContent = data.filename ? `(${data.filename})` : '';
@@ -101,11 +101,11 @@
         console.log('[Main]', msg);
         appendGlobalLog(msg);
 
-        if (msg.includes('Connexion SSH')) updateProgress(20, 'Vérification du coffre-fort...');
-        if (msg.includes('Téléchargement')) updateProgress(50, 'Récupération des données...');
-        if (msg.includes('synchronisées')) updateProgress(80, 'Synchronisation terminée !');
-        if (msg.includes('Démarrage')) updateProgress(90, 'Lancement du serveur...');
-        if (msg.includes('Serveur démarré')) updateProgress(100, 'Serveur Prêt !');
+        if (msg.includes('Connexion SSH')) updateProgress(20, t('progress.vaultCheck'));
+        if (msg.includes('Téléchargement')) updateProgress(50, t('progress.fetchingData'));
+        if (msg.includes('synchronisées')) updateProgress(80, t('progress.syncDone'));
+        if (msg.includes('Démarrage')) updateProgress(90, t('progress.startingServer'));
+        if (msg.includes('Serveur démarré')) updateProgress(100, t('progress.serverReady'));
     });
 
     ipc.on('server-log', (_e, msg) => {
@@ -133,7 +133,7 @@
     });
 
     ipc.on('client-download-details', (_e, data) => {
-        if (dom.progressText) dom.progressText.textContent = `DL: ${data.filename}`;
+        if (dom.progressText) dom.progressText.textContent = t('progress.dlFile', { filename: data.filename });
     });
 
     ipc.on('update-progress', (_e, data) => {
@@ -153,13 +153,13 @@
         const percent = data.total > 0 ? Math.round((data.current / data.total) * 100) : 0;
         if (data.type === 'upload-mods') {
             const btn = document.getElementById('btn-upload-mods');
-            if (btn) btn.textContent = `Client ${percent}% (${data.current}/${data.total})`;
+            if  (btn) btn.textContent = t('progress.clientPct', { percent, current: data.current, total: data.total });
         } else if (data.type === 'upload-server-mods') {
             const btn = document.getElementById('btn-upload-mods');
-            if (btn) btn.textContent = `Serveur ${percent}% (${data.current}/${data.total})`;
+            if  (btn) btn.textContent = t('progress.serverPct', { percent, current: data.current, total: data.total });
         } else if (data.type === 'upload-save') {
             const btn = document.getElementById('btn-upload-custom-save');
-            if (btn) btn.textContent = `Envoi en cours... ${percent}% (${data.filename})`;
+            if  (btn) btn.textContent = t('progress.uploadPct', { percent, filename: data.filename });
         }
     });
 

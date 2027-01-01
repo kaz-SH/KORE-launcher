@@ -9,6 +9,7 @@ const { spawn } = require('child_process');
 const { app, ipcMain } = require('electron');
 const semver = require('semver');
 const { safeSend, log } = require('../state');
+const i18n = require('../../i18n');
 
 function registerUpdateHandlers({ state, shsp }) {
     ipcMain.handle('check-update', async () => {
@@ -40,7 +41,7 @@ function registerUpdateHandlers({ state, shsp }) {
 
     ipcMain.handle('perform-update', async () => {
         try {
-            if (!state.pendingUpdateFilename) throw new Error('Aucune mise à jour en attente.');
+            if (!state.pendingUpdateFilename) throw new Error(i18n.t('update.nonePending'));
 
             const updatePath = path.join(app.getPath('temp'), 'KORE-Setup.exe');
             if (fs.existsSync(updatePath)) fs.unlinkSync(updatePath);
@@ -67,7 +68,7 @@ function registerUpdateHandlers({ state, shsp }) {
 
     ipcMain.handle('list-launcher-updates', async () => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         try {
             const res = await shsp.listLauncherUpdates();
@@ -80,17 +81,17 @@ function registerUpdateHandlers({ state, shsp }) {
 
     ipcMain.handle('upload-launcher-update', async (_event, localPath) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (state.isUploadingLauncherUpdate) {
-            return { success: false, message: 'Un envoi d\'exécutable est déjà en cours.' };
+            return { success: false, message: i18n.t('admin.updAlreadyUploading') };
         }
         if (!localPath || typeof localPath !== 'string' || !fs.existsSync(localPath)) {
-            return { success: false, message: 'Fichier introuvable sur cet ordinateur.' };
+            return { success: false, message: i18n.t('admin.updFileNotFound') };
         }
         const filename = path.basename(localPath);
         if (!filename.toLowerCase().endsWith('.exe')) {
-            return { success: false, message: 'Seuls les fichiers .exe sont acceptés.' };
+            return { success: false, message: i18n.t('admin.updExeOnly') };
         }
 
         state.isUploadingLauncherUpdate = true;
@@ -145,10 +146,10 @@ function registerUpdateHandlers({ state, shsp }) {
 
     ipcMain.handle('delete-launcher-update', async (_event, filename) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!filename || typeof filename !== 'string') {
-            return { success: false, message: 'Nom de fichier manquant.' };
+            return { success: false, message: i18n.t('admin.updMissingName') };
         }
         try {
             const res = await shsp.deleteLauncherUpdate(filename);

@@ -8,6 +8,7 @@ const { loadConfig } = require('../../security');
 const NetworkClient = require('../../network/NetworkClient');
 const { updateServersDat } = require('../serversDat');
 const { log } = require('../state');
+const i18n = require('../../i18n');
 
 function registerNetworkHandlers({ state, shsp }) {
     ipcMain.handle('check-p2p-status', async (_event, modpackName) => {
@@ -32,7 +33,7 @@ function registerNetworkHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('start-p2p-join', async (_event, modpackName) => {
-        if (!modpackName) throw new Error('Aucun modpack sélectionné.');
+        if (!modpackName) throw new Error(i18n.t('modpack.noneSelected'));
         try {
             const forceSshRelay = await shsp.checkForceSshRelay();
 
@@ -49,11 +50,11 @@ function registerNetworkHandlers({ state, shsp }) {
 
             if (forceSshRelay) {
                 if (!sshTunnelPort) {
-                    throw new Error('Mode relais Reverse SSH forcé actif, mais aucun tunnel SSH n\'est disponible sur l\'hôte.');
+                    throw new Error(i18n.t('errors.sshRelayUnavailable'));
                 }
                 log('Mode relais Reverse SSH forcé par l\'administrateur : contournement du P2P direct et du bypass localhost.');
             } else if (!topicCode && !sshTunnelPort) {
-                throw new Error('Aucune session active trouvée. Le serveur n\'est probablement pas lancé.');
+                throw new Error(i18n.t('errors.noActiveSession'));
             }
 
             if (!state.clientNetworkClient) {

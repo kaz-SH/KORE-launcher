@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
+const i18n = require('../i18n');
 
 const sessionMethods = {
     // --- MAINTENANCE LOGIC ---
@@ -80,7 +81,7 @@ const sessionMethods = {
 
     async checkLock() {
         if (!(await this.ensureMonitor())) {
-            throw new Error('Connexion SFTP monitor impossible.');
+            throw new Error(i18n.t('errors.monitorFailed'));
         }
         try {
             if (!this.currentModpack) {
@@ -174,11 +175,11 @@ const sessionMethods = {
         await this.ensureMain();
         const lockPath = this.modpackRoot + '/start.txt';
         if (!(await this.mainSftp.exists(this.modpackRoot))) {
-            throw new Error(`Modpack ${this.currentModpack} introuvable sur le serveur.`);
+            throw new Error(i18n.t('modpack.notFoundRemote', { name: this.currentModpack }));
         }
         const exists = await this.mainSftp.exists(lockPath);
         if (exists) {
-            throw new Error('VERROU EXISTANT: Impossible de lancer la session.');
+            throw new Error(i18n.t('errors.lockExists'));
         }
         await this.mainSftp.put(Buffer.from("VERROU LAUNCHER"), lockPath);
         fs.writeFileSync(path.join(app.getPath('userData'), 'start.txt'), "VERROU LAUNCHER");

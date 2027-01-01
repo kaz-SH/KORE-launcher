@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state } = ui;
+    const { ipc, dom, state, t } = ui;
 
     const formRemoteConsole = document.getElementById('remote-console-form');
     const inputRemoteCmd = document.getElementById('remote-cmd-input');
@@ -60,7 +60,7 @@
         const out = dom.adminConsoleOutput;
         const lines = String(content || '').split(/\r?\n/).filter(Boolean);
         if (lines.length === 0) {
-            renderAdminConsolePlaceholder(fallbackMsg || 'En attente de logs serveur...');
+            renderAdminConsolePlaceholder(fallbackMsg || t('admin.consoleWaiting'));
             return;
         }
         const isNearBottom = (out.scrollHeight - out.scrollTop - out.clientHeight) < 40;
@@ -83,19 +83,19 @@
         if (!adminConsoleStatusBadge) return;
         if (status === 'local-host') {
             adminConsoleStatusBadge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-            adminConsoleStatusBadge.textContent = 'En ligne • Hôte local';
+            adminConsoleStatusBadge.textContent = t('admin.consoleLocalHost');
         } else if (status === 'remote-host') {
             adminConsoleStatusBadge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-            adminConsoleStatusBadge.textContent = 'En ligne • Hôte distant';
+            adminConsoleStatusBadge.textContent = t('admin.consoleRemoteHost');
         } else if (status === 'remote-no-logs') {
             adminConsoleStatusBadge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-            adminConsoleStatusBadge.textContent = 'Hébergé • Logs indisponibles';
+            adminConsoleStatusBadge.textContent = t('admin.consoleLogsUnavailable');
         } else if (status === 'no-modpack') {
             adminConsoleStatusBadge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300';
-            adminConsoleStatusBadge.textContent = 'Aucun modpack';
+            adminConsoleStatusBadge.textContent = t('modpack.noneShort');
         } else {
             adminConsoleStatusBadge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300';
-            adminConsoleStatusBadge.textContent = 'Hors ligne';
+            adminConsoleStatusBadge.textContent = t('admin.consoleOffline');
         }
     }
 
@@ -105,22 +105,22 @@
             const res = await ipc.invoke('get-remote-console-logs');
             if (!res || !res.success) {
                 updateAdminConsoleStatus('offline', ui.getCurrentModpackName());
-                renderAdminConsolePlaceholder(`Erreur lecture logs : ${(res && res.message) || 'inconnue'}`);
+                renderAdminConsolePlaceholder(t('admin.consoleReadError', { message: (res && res.message) || t('common.unknown') }));
                 return;
             }
             updateAdminConsoleStatus(res.status, res.modpack);
             if (res.status === 'no-modpack') {
-                renderAdminConsolePlaceholder('Aucun modpack sélectionné.');
+                renderAdminConsolePlaceholder(t('modpack.noneSelected'));
                 state.adminConsoleLastContent = '';
                 return;
             }
             if (res.status === 'offline') {
-                renderAdminConsolePlaceholder('Le serveur de ce modpack n\'est pas hébergé actuellement.');
+                renderAdminConsolePlaceholder(t('admin.consoleNotHosted'));
                 state.adminConsoleLastContent = '';
                 return;
             }
             if (res.status === 'remote-no-logs') {
-                renderAdminConsolePlaceholder('Session hébergée détectée, mais l\'hôte n\'a pas encore publié de logs en direct.');
+                renderAdminConsolePlaceholder(t('admin.consoleNoLogsYet'));
                 state.adminConsoleLastContent = '';
                 return;
             }
@@ -130,7 +130,7 @@
             }
         } catch (e) {
             updateAdminConsoleStatus('offline', ui.getCurrentModpackName());
-            renderAdminConsolePlaceholder(`Erreur : ${e.message}`);
+            renderAdminConsolePlaceholder(t('common.errorPrefix', { message: e.message }));
         }
     }
 
@@ -163,7 +163,7 @@
     }
     if (btnClearAdminConsole) {
         btnClearAdminConsole.addEventListener('click', () => {
-            renderAdminConsolePlaceholder('Affichage vidé. Actualisez ou attendez de nouveaux logs.');
+            renderAdminConsolePlaceholder(t('admin.consoleCleared'));
             state.adminConsoleLastContent = '';
         });
     }
@@ -171,7 +171,7 @@
     if (formRemoteConsole && inputRemoteCmd) {
         formRemoteConsole.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!state.hasAvailableModpack) return alert('Aucun modpack encore créé.');
+            if (!state.hasAvailableModpack) return alert(t('modpack.noneCreated'));
             const cmd = inputRemoteCmd.value.trim();
             if (!cmd) return;
 
@@ -179,14 +179,14 @@
             try {
                 const res = await ipc.invoke('send-remote-command', cmd);
                 if (!res || res.mode !== 'local') {
-                    appendAdminConsoleChunk(`> ${cmd} (envoyée à l'hôte distant)`);
+                    appendAdminConsoleChunk(t('admin.consoleSentRemote', { cmd }));
                 }
                 inputRemoteCmd.value = '';
                 setTimeout(() => {
                     if (state.adminConsolePollTimer) refreshAdminConsoleLogs();
                 }, 600);
             } catch (err) {
-                appendAdminConsoleChunk(`ERROR: Échec envoi commande : ${err.message}`);
+                appendAdminConsoleChunk(t('admin.consoleSendError', { message: err.message }));
             }
             inputRemoteCmd.disabled = false;
             inputRemoteCmd.focus();

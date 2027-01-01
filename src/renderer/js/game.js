@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state } = ui;
+    const { ipc, dom, state, t } = ui;
 
     const DEFAULT_STOP_BTN_HTML = `
         <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
@@ -15,7 +15,7 @@
     let monitorInterval = null;
     let p2pStatusInterval = null;
 
-    function setStopButtonSyncing(label = 'En cours de sauvegarde...') {
+    function setStopButtonSyncing(label = t('server.savingBtn')) {
         state.isServerSyncing = true;
         dom.stopOverlay.classList.remove('hidden');
         dom.consoleForm.classList.add('hidden');
@@ -43,7 +43,7 @@
             dom.btnStartServer.disabled = true;
             dom.btnStartServer.style.opacity = '0.5';
 
-            ui.updateProgress(5, 'Vérification de la connexion SSH...');
+            ui.updateProgress(5, t('p2p.checkingSsh'));
 
             const sshOk = await ui.ensureSshBeforeAction();
             if (!sshOk) {
@@ -52,13 +52,13 @@
                 return;
             }
 
-            ui.updateProgress(10, 'Initialisation Host...');
+            ui.updateProgress(10, t('server.initHost'));
 
             const ram = dom.valServer.textContent;
             try {
                 const res = await ipc.invoke('start-local-server', { serverRam: ram });
                 if (res.success) {
-                    ui.updateProgress(100, 'Serveur Actif');
+                    ui.updateProgress(100, t('server.active'));
                     setTimeout(() => dom.progressContainer.classList.add('hidden'), 2000);
                     dom.stopOverlay.classList.remove('hidden');
                     dom.consoleForm.classList.remove('hidden');
@@ -72,14 +72,14 @@
                     ui.updateStartServerButtonState();
                 }
             } catch (e) {
-                alert('Erreur: ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
                 ui.updateStartServerButtonState();
             }
         });
     }
 
     ipc.on('server-syncing', (_e, data) => {
-        const label = data && data.phase === 'stopping' ? 'Arrêt en cours...' : 'En cours de sauvegarde...';
+        const label = data && data.phase === 'stopping' ? t('server.stoppingBtn') : t('server.savingBtn');
         setStopButtonSyncing(label);
         ui.updateProgress(85, label);
     });
@@ -87,14 +87,14 @@
     if (dom.btnStopSync) {
         dom.btnStopSync.addEventListener('click', async () => {
             if (state.isServerSyncing) return;
-            if (!confirm('Arrêter le serveur et uploader la sauvegarde ?')) return;
+            if (!confirm(t('server.confirmStop'))) return;
 
-            setStopButtonSyncing('Arrêt en cours...');
+            setStopButtonSyncing(t('server.stoppingBtn'));
 
             try {
                 await ipc.invoke('stop-and-sync');
             } catch (e) {
-                alert('Erreur Arrêt: ' + e.message);
+                alert(t('server.stopError', { message: e.message }));
                 resetStopButton();
                 dom.consoleForm.classList.remove('hidden');
             }
@@ -105,15 +105,15 @@
         dom.btnPlayClient.addEventListener('click', async () => {
             if ((!state.isUserLoggedIn || !state.hasAvailableModpack) && !state.isGameRunning) return;
             if (state.isGameRunning) {
-                if (!confirm('Forcer l\'arrêt du jeu ?')) return;
+                if  (!confirm(t('play.confirmKill'))) return;
                 dom.btnPlayClient.disabled = true;
-                dom.btnPlayClient.innerHTML = '<span class="animate-pulse">Arrêt en cours...</span>';
+                dom.btnPlayClient.innerHTML = `<span class="animate-pulse">${t('play.stopping')}</span>`;
                 await ipc.invoke('kill-client');
                 return;
             }
 
             dom.btnPlayClient.disabled = true;
-            dom.btnPlayClient.innerHTML = '<span class="animate-pulse">Vérification SSH…</span>';
+            dom.btnPlayClient.innerHTML = `<span class="animate-pulse">${t('play.checkingSsh')}</span>`;
 
             const sshOk = await ui.ensureSshBeforeAction();
             if (!sshOk) {
@@ -123,7 +123,7 @@
                 return;
             }
 
-            dom.btnPlayClient.innerHTML = '<span class="animate-pulse">Lancement...</span>';
+            dom.btnPlayClient.innerHTML = `<span class="animate-pulse">${t('play.launching')}</span>`;
 
             const ram = dom.valClient.textContent;
             try {
@@ -151,9 +151,9 @@
                         <span>Arrêter le jeu</span>
                     </div>
                 `;
-                ui.updateProgress(100, 'Jeu en cours d\'exécution');
+                ui.updateProgress(100, t('play.gameRunning'));
             } catch (e) {
-                alert('Erreur Lancement: ' + e.message);
+                alert(t('play.launchError', { message: e.message }));
                 dom.btnPlayClient.innerHTML = originalPlayHtml;
                 state.isGameRunning = false;
                 ui.updatePlayButtonState();
@@ -169,19 +169,19 @@
         state.isGameRunning = false;
         dom.btnPlayClient.innerHTML = originalPlayHtml;
         ui.updatePlayButtonState();
-        ui.updateProgress(0, 'Jeu fermé');
+        ui.updateProgress(0, t('play.gameClosed'));
         setTimeout(() => dom.progressContainer.classList.add('hidden'), 2000);
     });
 
     ipc.on('server-stopped', () => {
-        ui.updateProgress(100, 'Session Serveur Terminée');
+        ui.updateProgress(100, t('server.sessionEnded'));
         setTimeout(() => dom.progressContainer.classList.add('hidden'), 2000);
         dom.stopOverlay.classList.add('hidden');
         dom.consoleForm.classList.add('hidden');
         ui.updateStartServerButtonState();
         resetStopButton();
         if (dom.serverTransferProgress) dom.serverTransferProgress.classList.add('hidden');
-        alert('Serveur arrêté et sauvegardé.');
+        alert(t('server.stoppedAndSaved'));
     });
 
     function startMonitoring() {
@@ -194,7 +194,7 @@
                     if (dom.maintenanceView) dom.maintenanceView.classList.remove('hidden');
                     if (dom.maintenanceTimeDisplay) {
                         if (maintenanceStatus.time) {
-                            dom.maintenanceTimeDisplay.querySelector('span').textContent = maintenanceStatus.time;
+                            (dom.maintenanceTimeDisplay.querySelector('[data-maint-time]') || dom.maintenanceTimeDisplay.querySelector('span')).textContent = maintenanceStatus.time;
                             dom.maintenanceTimeDisplay.classList.remove('hidden');
                         } else {
                             dom.maintenanceTimeDisplay.classList.add('hidden');
@@ -217,7 +217,7 @@
                         const ssh = await ipc.invoke('check-ssh-status');
                         if (!ssh || !ssh.connected) {
                             state.sshConnected = false;
-                            ui.showSshRequiredOverlay(ssh || { badge: 'Connexion perdue', message: 'Connexion SSH perdue.' });
+                            ui.showSshRequiredOverlay(ssh || { badge: t('ssh.lostBadge'), message: t('ssh.lostMessage') });
                         } else {
                             state.consecutiveSshErrors = 0;
                         }
@@ -229,7 +229,7 @@
                 state.isServerLockedRemote = isLocked;
 
                 if (isLocked) {
-                    dom.statusLockText.textContent = hasSshError ? 'Hors-ligne' : (isSyncing ? 'Sauvegarde en cours' : 'Session en cours');
+                    dom.statusLockText.textContent = hasSshError ? t('status.offline') : (isSyncing ? t('status.saving') : t('status.inSession'));
                     dom.statusLockText.classList.remove('text-green-400', 'text-white/60');
                     dom.statusLockText.classList.add('text-yellow-400');
 
@@ -237,14 +237,14 @@
 
                     if (isHost) {
                         if (isSyncing && !state.isServerSyncing) {
-                            setStopButtonSyncing('En cours de sauvegarde...');
+                            setStopButtonSyncing(t('server.savingBtn'));
                         } else if (!isSyncing && dom.stopOverlay.classList.contains('hidden')) {
                             dom.stopOverlay.classList.remove('hidden');
                             dom.consoleForm.classList.remove('hidden');
                         }
                     }
                 } else {
-                    dom.statusLockText.textContent = (!state.hasAvailableModpack && !hasSshError) ? 'Aucun modpack' : 'Libre';
+                    dom.statusLockText.textContent = (!state.hasAvailableModpack && !hasSshError) ? t('modpack.noneShort') : t('status.free');
                     dom.statusLockText.classList.remove('text-yellow-400', 'text-green-400');
                     dom.statusLockText.classList.add('text-white/60');
 
@@ -256,7 +256,7 @@
                     }
                 }
             } catch (e) {
-                dom.statusLockText.textContent = 'Erreur';
+                dom.statusLockText.textContent = t('status.error');
             }
         };
 
@@ -273,7 +273,7 @@
         if (!activeModpackName) {
             if (dom.btnP2pJoin) dom.btnP2pJoin.disabled = true;
             const btnText = document.getElementById('p2p-join-btn-text');
-            if (btnText) btnText.textContent = 'Aucun modpack disponible';
+            if (btnText) btnText.textContent = t('modpack.noneAvailable');
             return;
         }
 
@@ -284,12 +284,12 @@
                 dom.btnP2pJoin.disabled = false;
                 if (btnText) {
                     btnText.textContent = topicCode === 'localhost-bypass'
-                        ? 'Rejoindre sa propre session'
-                        : 'Rejoindre la Session';
+                        ? t('p2p.joinOwn')
+                        : t('p2p.joinSession');
                 }
             } else {
                 dom.btnP2pJoin.disabled = true;
-                if (btnText) btnText.textContent = 'Aucune session en cours';
+                if (btnText) btnText.textContent = t('p2p.noSession');
             }
         } catch (e) {
             console.error('Erreur check p2p:', e);
@@ -309,7 +309,7 @@
 
             dom.p2pJoinStatus.classList.remove('hidden');
             if (dom.p2pSuccessMsg) dom.p2pSuccessMsg.classList.add('hidden');
-            dom.p2pJoinMsg.textContent = 'Vérification de la connexion SSH...';
+            dom.p2pJoinMsg.textContent = t('p2p.checkingSsh');
             dom.p2pJoinMsg.className = 'text-indigo-300 text-sm font-semibold animate-pulse';
             dom.btnP2pJoin.disabled = true;
 
@@ -320,20 +320,20 @@
                 return;
             }
 
-            dom.p2pJoinMsg.textContent = 'Connexion à l\'hôte en cours...';
+            dom.p2pJoinMsg.textContent = t('p2p.connectingHost');
 
             try {
                 const res = await ipc.invoke('start-p2p-join', activeModpackName);
                 dom.p2pJoinMsg.className = 'text-green-400 text-sm font-semibold text-center';
 
                 if (res.method === 'Localhost') {
-                    dom.p2pJoinMsg.textContent = 'Connecté via Localhost !';
+                    dom.p2pJoinMsg.textContent = t('p2p.connectedLocalhost');
                 } else if (res.method === 'P2P') {
-                    dom.p2pJoinMsg.textContent = 'Connecté via P2P direct !';
+                    dom.p2pJoinMsg.textContent = t('p2p.connectedDirect');
                 } else {
                     dom.p2pJoinMsg.textContent = res.forced
-                        ? 'Connecté via Relais SSH (Forcé)'
-                        : 'Connecté via Relais SSH (Secours)';
+                        ? t('p2p.connectedRelayForced')
+                        : t('p2p.connectedRelayFallback');
                 }
 
                 if (dom.p2pSuccessMsg) {
@@ -342,10 +342,10 @@
                 }
 
                 const fullAddress = res.port ? `${res.host}:${res.port}` : res.host;
-                ui.appendGlobalLog(`[P2P] Connecté ! L'adresse ${fullAddress} a été injectée dans servers.dat.`);
+                ui.appendGlobalLog(t('p2p.logConnected', { address: fullAddress }));
             } catch (error) {
                 dom.p2pJoinMsg.className = 'text-red-400 text-sm font-semibold text-center';
-                dom.p2pJoinMsg.textContent = 'Échec : ' + error.message;
+                dom.p2pJoinMsg.textContent = t('p2p.failedPrefix', { message: error.message });
             } finally {
                 checkP2PStatus();
             }

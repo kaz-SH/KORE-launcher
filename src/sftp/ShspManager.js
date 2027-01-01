@@ -8,6 +8,7 @@ const path = require('path');
 const EventEmitter = require('events');
 const { app } = require('electron');
 const { loadConfig, buildSshConnectOptions } = require('../security');
+const i18n = require('../i18n');
 const { checksumMethods } = require('./checksums');
 const { transferMethods } = require('./transfer');
 const { syncMethods } = require('./sync');
@@ -40,7 +41,7 @@ class ShspManager extends EventEmitter {
             this._config = loadConfig();
         }
         if (!this._config) {
-            throw new Error('Configuration SSH introuvable.');
+            throw new Error(i18n.t('errors.sshNotFound'));
         }
         return this._config;
     }
@@ -51,7 +52,7 @@ class ShspManager extends EventEmitter {
 
     getModpackRoot(modpackName) {
         const name = modpackName || this.currentModpack;
-        if (!name) throw new Error('Aucun modpack sélectionné.');
+        if (!name) throw new Error(i18n.t('modpack.noneSelected'));
         return this.remoteRoot + '/modpacks/' + name;
     }
 
@@ -69,7 +70,7 @@ class ShspManager extends EventEmitter {
 
     getLocalModpackPath(modpackName) {
         let name = modpackName || this.currentModpack;
-        if (!name) throw new Error('Aucun modpack sélectionné.');
+        if (!name) throw new Error(i18n.t('modpack.noneSelected'));
         name = path.basename(name);
         return path.join(app.getPath('userData'), 'modpacks', name);
     }

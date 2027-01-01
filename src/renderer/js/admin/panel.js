@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state } = ui;
+    const { ipc, dom, state, t } = ui;
 
     const btnOpenAdmin = document.getElementById('btn-open-admin');
     const btnAdminClose = document.getElementById('btn-admin-close');
@@ -38,35 +38,35 @@
 
     function formatFileSizeBytes(bytes) {
         const val = Number(bytes) || 0;
-        if (val >= 1024 * 1024 * 1024 * 1024) return `${(val / (1024 * 1024 * 1024 * 1024)).toFixed(2)} To`;
-        if (val >= 1024 * 1024 * 1024) return `${(val / (1024 * 1024 * 1024)).toFixed(1)} Go`;
-        if (val >= 1024 * 1024) return `${(val / (1024 * 1024)).toFixed(1)} Mo`;
-        if (val >= 1024) return `${Math.round(val / 1024)} Ko`;
-        return `${val} o`;
+        if (val >= 1024 * 1024 * 1024 * 1024) return `${(val / (1024 * 1024 * 1024 * 1024)).toFixed(2)} ${t('units.tb')}`;
+        if (val >= 1024 * 1024 * 1024) return `${(val / (1024 * 1024 * 1024)).toFixed(1)} ${t('units.gb')}`;
+        if (val >= 1024 * 1024) return `${(val / (1024 * 1024)).toFixed(1)} ${t('units.mb')}`;
+        if (val >= 1024) return `${Math.round(val / 1024)} ${t('units.kb')}`;
+        return `${val} ${t('units.b')}`;
     }
 
     async function loadAdminDiskSpace() {
         if (!adminVmDiskFree || !adminVmDiskBar || !adminVmDiskDetail) return;
         if (btnRefreshVmDisk) btnRefreshVmDisk.disabled = true;
-        adminVmDiskDetail.textContent = 'Actualisation...';
+        adminVmDiskDetail.textContent = t('admin.diskRefreshing');
         try {
             const res = await ipc.invoke('get-remote-disk-space');
             if (!res || !res.success) {
                 adminVmDiskFree.className = 'text-xs font-bold text-slate-300 tabular-nums';
-                adminVmDiskFree.textContent = 'Indisponible';
+                adminVmDiskFree.textContent = t('admin.diskUnavailable');
                 if (adminVmDiskPct) adminVmDiskPct.textContent = '';
                 adminVmDiskBar.className = 'h-full rounded-full bg-slate-500 transition-all duration-300';
                 adminVmDiskBar.style.width = '0%';
-                adminVmDiskDetail.textContent = 'Erreur lecture';
+                adminVmDiskDetail.textContent = t('admin.diskReadError');
                 return;
             }
             if (!res.supported) {
                 adminVmDiskFree.className = 'text-xs font-bold text-slate-300 tabular-nums';
-                adminVmDiskFree.textContent = 'Non supporté';
+                adminVmDiskFree.textContent = t('admin.diskUnsupported');
                 if (adminVmDiskPct) adminVmDiskPct.textContent = '';
                 adminVmDiskBar.className = 'h-full rounded-full bg-slate-500 transition-all duration-300';
                 adminVmDiskBar.style.width = '0%';
-                adminVmDiskDetail.textContent = 'Extension SFTP absente';
+                adminVmDiskDetail.textContent = t('admin.diskMissingExt');
                 return;
             }
 
@@ -82,18 +82,18 @@
             }
 
             adminVmDiskFree.className = `text-xs font-bold ${freeColor} tabular-nums`;
-            adminVmDiskFree.textContent = `${formatFileSizeBytes(res.freeBytes)} libres`;
+            adminVmDiskFree.textContent = `${formatFileSizeBytes(res.freeBytes)} ${t('common.free')}`;
             if (adminVmDiskPct) adminVmDiskPct.textContent = `${pct} %`;
             adminVmDiskBar.className = `h-full rounded-full ${barColor} transition-all duration-300`;
             adminVmDiskBar.style.width = `${pct}%`;
             adminVmDiskDetail.textContent = `${formatFileSizeBytes(res.usedBytes)} / ${formatFileSizeBytes(res.totalBytes)}`;
         } catch (_) {
             adminVmDiskFree.className = 'text-xs font-bold text-slate-300 tabular-nums';
-            adminVmDiskFree.textContent = 'Indisponible';
+            adminVmDiskFree.textContent = t('admin.diskUnavailable');
             if (adminVmDiskPct) adminVmDiskPct.textContent = '';
             adminVmDiskBar.className = 'h-full rounded-full bg-slate-500 transition-all duration-300';
             adminVmDiskBar.style.width = '0%';
-            adminVmDiskDetail.textContent = 'Erreur lecture';
+            adminVmDiskDetail.textContent = t('admin.diskReadError');
         } finally {
             if (btnRefreshVmDisk) btnRefreshVmDisk.disabled = false;
         }
@@ -143,10 +143,10 @@
         const lblForgeVer = document.getElementById('lbl-forge-ver');
         if (!lblForgeVer) return;
         if (loader === 'neoforge') {
-            lblForgeVer.textContent = 'Version NeoForge';
+            lblForgeVer.textContent = t('admin.modpackNeoforgeVer');
             if (dom.mpForgeVer) dom.mpForgeVer.placeholder = 'Ex: 20.4.236';
         } else {
-            lblForgeVer.textContent = 'Version Forge';
+            lblForgeVer.textContent = t('admin.modpackForgeVer');
             if (dom.mpForgeVer) dom.mpForgeVer.placeholder = 'Ex: 47.1.0';
         }
     }
@@ -168,7 +168,7 @@
         const maintenanceStatus = await ipc.invoke('check-maintenance-status');
         isMaintenanceActive = maintenanceStatus && maintenanceStatus.active;
         if (isMaintenanceActive) {
-            btnToggleMaintenance.textContent = 'Désactiver la maintenance';
+            btnToggleMaintenance.textContent = t('admin.secMaintDisable');
             btnToggleMaintenance.classList.replace('bg-red-600', 'bg-green-600');
             btnToggleMaintenance.classList.replace('hover:bg-red-700', 'hover:bg-green-700');
             btnToggleMaintenance.classList.replace('shadow-red-500/20', 'shadow-green-500/20');
@@ -178,7 +178,7 @@
                 maintenanceTimeInput.classList.add('opacity-50');
             }
         } else {
-            btnToggleMaintenance.textContent = 'Activer la maintenance';
+            btnToggleMaintenance.textContent = t('admin.secMaintEnable');
             btnToggleMaintenance.classList.replace('bg-green-600', 'bg-red-600');
             btnToggleMaintenance.classList.replace('hover:bg-green-700', 'hover:bg-red-700');
             btnToggleMaintenance.classList.replace('shadow-green-500/20', 'shadow-red-500/20');
@@ -199,19 +199,19 @@
         }
 
         if (isForceSshActive) {
-            btnToggleForceSsh.textContent = 'Désactiver le forçage SSH';
+            btnToggleForceSsh.textContent = t('admin.secRelayDisable');
             btnToggleForceSsh.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-500/20');
             btnToggleForceSsh.classList.add('bg-amber-600', 'hover:bg-amber-700', 'shadow-amber-500/20');
             if (forceSshBadge) {
-                forceSshBadge.textContent = 'Relais SSH forcé';
+                forceSshBadge.textContent = t('admin.secRelayBadgeForced');
                 forceSshBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
             }
         } else {
-            btnToggleForceSsh.textContent = 'Forcer le relais SSH';
+            btnToggleForceSsh.textContent = t('admin.secRelayEnable');
             btnToggleForceSsh.classList.remove('bg-amber-600', 'hover:bg-amber-700', 'shadow-amber-500/20');
             btnToggleForceSsh.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-500/20');
             if (forceSshBadge) {
-                forceSshBadge.textContent = 'Auto (P2P + SSH)';
+                forceSshBadge.textContent = t('admin.secRelayBadgeAuto');
                 forceSshBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300';
             }
         }
@@ -251,12 +251,12 @@
                     dom.adminAuthView.classList.add('hidden');
                     loadAdminPanel();
                 } else {
-                    alert('Mot de passe incorrect.');
+                    alert(t('admin.wrongPassword'));
                     inputAdminPass.disabled = false;
                     inputAdminPass.focus();
                 }
             } catch (e) {
-                alert('Erreur: ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
                 inputAdminPass.disabled = false;
             }
 
@@ -308,24 +308,24 @@
     if (dom.btnForceUnlockModpack) {
         dom.btnForceUnlockModpack.addEventListener('click', async () => {
             const targetPack = (dom.adminModpackSelect && dom.adminModpackSelect.value) || ui.getCurrentModpackName();
-            if (!state.hasAvailableModpack || !targetPack) return alert('Aucun modpack encore créé.');
-            if (!confirm(`Supprimer le fichier start.txt du modpack "${targetPack}" ?\n\nÀ utiliser uniquement si personne n'héberge réellement la partie.`)) return;
+            if (!state.hasAvailableModpack || !targetPack) return alert(t('modpack.noneCreated'));
+            if (!confirm(t('admin.modpackUnlockConfirm', { name: targetPack }))) return;
 
             const originalText = dom.btnForceUnlockModpack.textContent;
             dom.btnForceUnlockModpack.disabled = true;
-            dom.btnForceUnlockModpack.textContent = 'Suppression…';
+            dom.btnForceUnlockModpack.textContent = t('common.deleting');
             try {
                 const res = await ipc.invoke('force-unlock-modpack', targetPack);
                 if (!res || !res.success) {
-                    alert('Erreur : ' + ((res && res.message) || 'Impossible de supprimer le verrou.'));
+                    alert(t('common.errorPrefix', { message: (res && res.message) || t('admin.modpackUnlockFailed') }));
                 } else if (res.removedFiles && res.removedFiles.length > 0) {
-                    alert(`Session débloquée pour "${targetPack}".\nFichier(s) supprimé(s) : ${res.removedFiles.join(', ')}`);
+                    alert(t('admin.modpackUnlockDone', { name: targetPack, files: res.removedFiles.join(', ') }));
                 } else {
-                    alert(`Aucun fichier start.txt trouvé pour "${targetPack}" (la session est déjà libre).`);
+                    alert(t('admin.modpackUnlockNone', { name: targetPack }));
                 }
                 ui.checkP2PStatus();
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             } finally {
                 dom.btnForceUnlockModpack.textContent = originalText;
                 dom.btnForceUnlockModpack.disabled = !state.hasAvailableModpack;
@@ -337,15 +337,15 @@
         dom.btnCreateModpack.addEventListener('click', async () => {
             const name = dom.inputNewModpack.value.trim();
             const loader = dom.inputNewModpackLoader ? dom.inputNewModpackLoader.value : 'forge';
-            if (!name) return alert('Nom invalide.');
-            if (!/^[a-zA-Z0-9_-]+$/.test(name)) return alert('Utilisez uniquement des lettres, chiffres, - et _');
-            if (!confirm(`Créer le modpack "${name}" avec le loader ${loader.toUpperCase()} ?`)) return;
+            if  (!name) return alert(t('modpack.invalidName'));
+            if  (!/^[a-zA-Z0-9_-]+$/.test(name)) return alert(t('modpack.invalidNameRule'));
+            if  (!confirm(t('admin.newModpackConfirm', { name, loader: loader.toUpperCase() }))) return;
 
             dom.btnCreateModpack.disabled = true;
             try {
                 const res = await ipc.invoke('create-modpack', { name, loader });
                 if (res.success) {
-                    alert('Modpack créé !');
+                    alert(t('admin.newModpackCreated'));
                     dom.inputNewModpack.value = '';
                     if (adminNewModpackModal) adminNewModpackModal.classList.add('hidden');
                     await ui.loadModpacks();
@@ -356,9 +356,9 @@
                     loadVersions();
                     if (typeof ui.loadModsList === 'function') ui.loadModsList();
                 } else {
-                    alert('Erreur: ' + res.message);
+                    alert(t('common.errorPrefix', { message: res.message }));
                 }
-            } catch (e) { alert('Erreur: ' + e.message); }
+            } catch (e) { alert(t('common.errorPrefix', { message: e.message })); }
             dom.btnCreateModpack.disabled = false;
         });
     }
@@ -372,30 +372,30 @@
     if (dom.btnDeleteRemoteModpack) {
         dom.btnDeleteRemoteModpack.addEventListener('click', async () => {
             const targetPack = (dom.adminModpackSelect && dom.adminModpackSelect.value) || ui.getCurrentModpackName();
-            if (!state.hasAvailableModpack || !targetPack) return alert('Aucun modpack encore créé.');
-            if (!confirm(`Supprimer définitivement le modpack "${targetPack}" du serveur ?\n\nCette action effacera TOUS ses mods et TOUTES ses sauvegardes.`)) return;
+            if (!state.hasAvailableModpack || !targetPack) return alert(t('modpack.noneCreated'));
+            if (!confirm(t('admin.modpackDeleteConfirm', { name: targetPack }))) return;
 
-            const typed = prompt(`Pour confirmer la suppression définitive, tapez exactement : ${targetPack}`);
+            const typed = prompt(t('admin.modpackDeletePrompt', { name: targetPack }));
             if (typed !== targetPack) {
-                if (typed !== null) alert('Nom incorrect : suppression annulée.');
+                if (typed !== null) alert(t('admin.modpackDeleteCancelled'));
                 return;
             }
             const originalText = dom.btnDeleteRemoteModpack.textContent;
             dom.btnDeleteRemoteModpack.disabled = true;
-            dom.btnDeleteRemoteModpack.textContent = 'Suppression…';
+            dom.btnDeleteRemoteModpack.textContent = t('common.deleting');
             try {
                 const res = await ipc.invoke('delete-remote-modpack', targetPack);
                 if (!res || !res.success) {
-                    alert('Erreur : ' + ((res && res.message) || 'Impossible de supprimer le modpack.'));
+                    alert(t('common.errorPrefix', { message: (res && res.message) || t('admin.modpackDeleteFailed') }));
                     return;
                 }
-                alert(`Modpack "${res.name}" supprimé du serveur.`);
+                alert(t('admin.modpackDeleteDone', { name: res.name }));
                 await ui.loadModpacks();
                 loadVersions();
                 if (typeof ui.loadModsList === 'function') ui.loadModsList();
                 loadAdminDiskSpace().catch(() => {});
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             } finally {
                 dom.btnDeleteRemoteModpack.textContent = originalText;
                 dom.btnDeleteRemoteModpack.disabled = !state.hasAvailableModpack;
@@ -446,9 +446,9 @@
             try {
                 await ipc.invoke('save-config', { adminPassword: newPass });
                 await ipc.invoke('save-remote-admin-pass', newPass);
-                alert('Mot de passe enregistré !');
+                alert(t('admin.secPassSaved'));
             } catch (e) {
-                alert('Erreur sauvegarde : ' + e.message);
+                alert(t('admin.secPassError', { message: e.message }));
             }
         });
     }
@@ -457,21 +457,21 @@
         btnExportSealedConfig.addEventListener('click', async () => {
             btnExportSealedConfig.disabled = true;
             const originalText = btnExportSealedConfig.textContent;
-            btnExportSealedConfig.textContent = 'Export en cours…';
+            btnExportSealedConfig.textContent = t('common.exporting');
             try {
                 const activationCode = inputAdmExportCode ? inputAdmExportCode.value.trim() : '';
                 const res = await ipc.invoke('export-sealed-config', { activationCode });
                 if (res.success) {
                     if (inputAdmExportCode) inputAdmExportCode.value = '';
                     const codeNote = res.requiresCode
-                        ? '\nUn code d\'activation sera demandé aux joueurs lors de l\'import.'
-                        : '\nLe fichier peut être importé directement dans le launcher sans exposer la clé SSH.';
-                    alert(`Fichier scellé généré avec succès !${codeNote}`);
+                        ? t('admin.secExportSuccessCode')
+                        : t('admin.secExportSuccessOpen');
+                    alert(t('admin.secExportDone', { note: codeNote }));
                 } else if (!res.cancelled) {
-                    alert('Erreur : ' + res.message);
+                    alert(t('common.errorPrefix', { message: res.message }));
                 }
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             } finally {
                 btnExportSealedConfig.disabled = false;
                 btnExportSealedConfig.textContent = originalText;
@@ -488,12 +488,12 @@
                 if (result.success) {
                     await refreshMaintenanceButton();
                     if (!isMaintenanceActive && maintenanceTimeInput) maintenanceTimeInput.value = '';
-                    alert(isMaintenanceActive ? 'Maintenance activée.' : 'Maintenance désactivée.');
+                    alert(isMaintenanceActive ? t('admin.secMaintEnabledMsg') : t('admin.secMaintDisabledMsg'));
                 } else {
-                    alert('Erreur : ' + result.message);
+                    alert(t('common.errorPrefix', { message: result.message }));
                 }
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             }
             btnToggleMaintenance.disabled = false;
         });
@@ -507,13 +507,13 @@
                 if (result.success) {
                     await refreshForceSshButton();
                     alert(isForceSshActive
-                        ? 'Relais Reverse SSH forcé activé pour tous les joueurs.'
-                        : 'Mode réseau automatique (P2P + secours SSH) rétabli.');
+                        ? t('admin.secRelayEnabledMsg')
+                        : t('admin.secRelayDisabledMsg'));
                 } else {
-                    alert('Erreur : ' + result.message);
+                    alert(t('common.errorPrefix', { message: result.message }));
                 }
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             }
             btnToggleForceSsh.disabled = false;
         });
@@ -526,7 +526,7 @@
 
         btnMaintenanceBypass.addEventListener('click', async () => {
             const pass = maintenancePassInput.value;
-            if (!pass) return alert('Veuillez entrer le mot de passe.');
+            if (!pass) return alert(t('admin.enterPassword'));
             btnMaintenanceBypass.disabled = true;
             try {
                 const isValid = await ipc.invoke('verify-admin-pass', pass);
@@ -534,12 +534,12 @@
                     state.maintenanceBypassed = true;
                     dom.maintenanceView.classList.add('hidden');
                 } else {
-                    alert('Mot de passe incorrect.');
+                    alert(t('admin.wrongPassword'));
                     maintenancePassInput.value = '';
                     maintenancePassInput.focus();
                 }
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             }
             btnMaintenanceBypass.disabled = false;
         });
@@ -547,19 +547,19 @@
 
     if (dom.btnUpdateVersions) {
         dom.btnUpdateVersions.addEventListener('click', async () => {
-            if (!state.hasAvailableModpack) return alert('Aucun modpack encore créé.');
+            if (!state.hasAvailableModpack) return alert(t('modpack.noneCreated'));
             const mc = dom.mpMcVer.value.trim();
             const forge = dom.mpForgeVer.value.trim();
             const modpack = dom.mpModpackVer.value.trim();
             const loader = dom.mpLoaderSelect ? dom.mpLoaderSelect.value : null;
 
-            if (!mc || !forge || !modpack) return alert('Veuillez remplir les trois versions.');
+            if  (!mc || !forge || !modpack) return alert(t('admin.modpackFillAllVersions'));
 
             dom.btnUpdateVersions.disabled = true;
             try {
                 await ipc.invoke('update-modpack-info', { mc, forge, modpack, loader });
-                alert('Versions et loader mis à jour sur le serveur !');
-            } catch (e) { alert('Erreur : ' + e.message); }
+                alert(t('admin.modpackVersionsSaved'));
+            } catch (e) { alert(t('common.errorPrefix', { message: e.message })); }
             dom.btnUpdateVersions.disabled = false;
         });
     }

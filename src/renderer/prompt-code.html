@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code d'activation KORE</title>
+    <title data-i18n="prompt.title">Code d'activation KORE</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -80,24 +80,35 @@
         <div>
             <div class="header">
                 <div class="badge">&#128273;</div>
-                <h2>Fichier de configuration protégé</h2>
+                <h2 data-i18n="prompt.heading">Fichier de configuration protégé</h2>
             </div>
-            <p>Entrez le code d'activation fourni par votre administrateur pour désceller la configuration SSH.</p>
+            <p data-i18n="prompt.description">Entrez le code d'activation fourni par votre administrateur pour désceller la configuration SSH.</p>
         </div>
         <form id="code-form">
-            <input id="code-input" type="password" placeholder="Code d'activation" autocomplete="off" autofocus>
+            <input id="code-input" type="password" placeholder="Code d'activation" data-i18n-placeholder="prompt.placeholder" autocomplete="off" autofocus>
             <div id="error-msg" class="error"></div>
             <div class="actions">
-                <button type="button" id="btn-cancel" class="btn-cancel">Annuler</button>
-                <button type="submit" class="btn-submit">Désceller</button>
+                <button type="button" id="btn-cancel" class="btn-cancel" data-i18n="common.cancel">Annuler</button>
+                <button type="submit" class="btn-submit" data-i18n="prompt.submit">Désceller</button>
             </div>
         </form>
     </div>
+    <script src="js/i18n.js"></script>
     <script>
         const form = document.getElementById('code-form');
         const input = document.getElementById('code-input');
         const btnCancel = document.getElementById('btn-cancel');
         const errEl = document.getElementById('error-msg');
+        const t = (k, p) => (window.KoreI18n ? window.KoreI18n.t(k, p) : k);
+
+        if (window.korePrompt && typeof window.korePrompt.getI18n === 'function') {
+            window.korePrompt.getI18n().then((bundle) => {
+                if (window.KoreI18n) {
+                    window.KoreI18n.init(bundle);
+                    window.KoreI18n.applyToDom(document);
+                }
+            }).catch(() => {});
+        }
 
         window.korePrompt.onError((msg) => {
             errEl.textContent = msg || '';
@@ -107,7 +118,7 @@
             e.preventDefault();
             const val = input.value.trim();
             if (!val) {
-                errEl.textContent = 'Veuillez saisir un code d\'activation.';
+                errEl.textContent = t('prompt.emptyError');
                 input.focus();
                 return;
             }

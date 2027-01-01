@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { app } = require('electron');
+const i18n = require('../i18n');
 
 function formatSize(bytes) {
     if (!bytes || bytes === 0) return '0 B';
@@ -215,7 +216,7 @@ async function computeDirectoryChecksums(dirPath, options = {}) {
         await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
     }
 
-    emitProgress('Terminé', true);
+    emitProgress(i18n.t('progress.done'), true);
     if (cachePath) {
         saveChecksumCacheFile(cachePath, nextCacheEntries);
     }

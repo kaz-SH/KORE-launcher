@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, state } = ui;
+    const { ipc, state, t } = ui;
 
     const tabPropsQuick = document.getElementById('tab-props-quick');
     const tabPropsRaw = document.getElementById('tab-props-raw');
@@ -116,12 +116,12 @@
     async function loadServerProperties() {
         if (!srvPropsEditor) return;
         if (!state.hasAvailableModpack) {
-            if (srvPropsContext) srvPropsContext.textContent = 'Aucun modpack';
+            if (srvPropsContext) srvPropsContext.textContent = t('modpack.noneShort');
             srvPropsEditor.value = '';
             setServerPropsEnabled(false);
             return;
         }
-        if (srvPropsContext) srvPropsContext.textContent = 'Chargement…';
+        if (srvPropsContext) srvPropsContext.textContent = t('common.loading');
         setServerPropsEnabled(false);
         try {
             const res = await ipc.invoke('read-server-properties');
@@ -129,20 +129,20 @@
                 throw new Error((res && res.message) || 'Impossible de lire server.properties.');
             }
             if (res.saveVersion <= 0) {
-                if (srvPropsContext) srvPropsContext.textContent = 'Aucune sauvegarde';
+                if (srvPropsContext) srvPropsContext.textContent = t('admin.propsNoSave');
                 srvPropsEditor.value = '';
                 setServerPropsEnabled(false);
                 return;
             }
             if (srvPropsContext) {
-                srvPropsContext.textContent = `${ui.getCurrentModpackName() || ''} • sauvegarde${res.saveVersion}${res.exists ? '' : ' (nouveau)'}`;
+                srvPropsContext.textContent = `${ui.getCurrentModpackName() || ''} • sauvegarde${res.saveVersion}${res.exists ? '' : t('common.newTag')}`;
             }
             srvPropsEditor.value = res.content || '';
             syncQuickControlsFromEditor();
             setServerPropsEnabled(true);
         } catch (e) {
-            if (srvPropsContext) srvPropsContext.textContent = 'Erreur';
-            alert('Erreur lecture server.properties : ' + e.message);
+            if (srvPropsContext) srvPropsContext.textContent = t('common.error');
+            alert(t('admin.propsReadError', { message: e.message }));
         }
     }
 
@@ -166,16 +166,16 @@
             if (!currentPropsAvailable || !srvPropsEditor) return;
             const originalText = btnSaveServerProps.textContent;
             btnSaveServerProps.disabled = true;
-            btnSaveServerProps.textContent = 'Enregistrement…';
+            btnSaveServerProps.textContent = t('common.saving');
             try {
                 const res = await ipc.invoke('save-server-properties', srvPropsEditor.value);
                 if (!res || !res.success) {
-                    alert('Erreur : ' + ((res && res.message) || 'Enregistrement impossible.'));
+                    alert(t('common.errorPrefix', { message: (res && res.message) || t('admin.propsSaveFailed') }));
                     return;
                 }
-                alert(`server.properties enregistré sur sauvegarde${res.saveVersion} (checksums.json mis à jour) !`);
+                alert(t('admin.propsSaveDone', { version: res.saveVersion }));
             } catch (e) {
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             } finally {
                 btnSaveServerProps.textContent = originalText;
                 btnSaveServerProps.disabled = !currentPropsAvailable;

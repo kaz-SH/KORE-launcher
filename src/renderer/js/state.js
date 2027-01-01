@@ -127,6 +127,7 @@
     window.KoreUI = {
         bridge,
         ipc,
+        t: (key, params) => (window.KoreI18n ? window.KoreI18n.t(key, params) : key),
         getFilePath: (file) => bridge.getPathForFile(file),
         dirname: (filePath) => bridge.dirname(filePath),
         dom,
@@ -143,7 +144,9 @@
             adminConsoleMode: 'offline',
             adminConsoleLastContent: null,
             adminConsolePollTimer: null,
-            activeModsTarget: 'client'
+            activeModsTarget: 'client',
+            currentProfile: null,
+            lastSshOverlayInfo: null
         }
     };
 })();

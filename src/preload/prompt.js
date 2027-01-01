@@ -10,6 +10,9 @@ contextBridge.exposeInMainWorld('korePrompt', {
     cancel() {
         ipcRenderer.send('kore-activation-code-response', { cancelled: true, code: '' });
     },
+    getI18n() {
+        return ipcRenderer.invoke('get-i18n');
+    },
     onError(callback) {
         ipcRenderer.on('kore-activation-code-error', (_e, msg) => callback(msg));
     }

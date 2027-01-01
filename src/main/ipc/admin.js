@@ -14,6 +14,7 @@ const {
 } = require('../../security');
 const { importConfigFromFile } = require('../configImport');
 const { writeServerCommand, log, serverLog } = require('../state');
+const i18n = require('../../i18n');
 
 function registerAdminHandlers({ state, shsp }) {
     ipcMain.on('admin-session-lock', () => {
@@ -23,8 +24,8 @@ function registerAdminHandlers({ state, shsp }) {
     ipcMain.handle('import-new-config', async () => {
         try {
             const filePaths = dialog.showOpenDialogSync(state.mainWindow, {
-                title: 'Sélectionner un fichier de configuration KORE (.kore ou config.json)',
-                filters: [{ name: 'Configuration KORE', extensions: ['kore', 'json'] }],
+                title: i18n.t('dialog.importTitle'),
+                filters: [{ name: i18n.t('dialog.importFilter'), extensions: ['kore', 'json'] }],
                 properties: ['openFile']
             });
 
@@ -45,6 +46,14 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('get-config', () => {
         return getPublicConfig(loadConfig());
+    });
+
+    ipcMain.handle('get-i18n', () => {
+        return i18n.getBundle();
+    });
+
+    ipcMain.handle('set-language', (_event, lang) => {
+        return { success: true, lang: i18n.setLanguage(lang) };
     });
 
     ipcMain.handle('get-app-version', () => {
@@ -81,11 +90,11 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('save-config', async (_event, partialConfig) => {
         if (!state.isAdminUnlocked) {
-            throw new Error('Accès administrateur requis pour modifier la configuration.');
+            throw new Error(i18n.t('admin.accessRequiredConfig'));
         }
         const existing = loadConfig();
         if (!existing) {
-            throw new Error('Aucune configuration existante trouvée.');
+            throw new Error(i18n.t('errors.noExistingConfig'));
         }
 
         const updated = { ...existing };
@@ -104,27 +113,27 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('export-sealed-config', async (_event, { activationCode = '' } = {}) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         try {
             const current = loadConfig();
             if (!current) {
-                return { success: false, message: 'Aucune configuration chargée.' };
+                return { success: false, message: i18n.t('errors.noConfigLoaded') };
             }
             if (!current.privateKey) {
                 return {
                     success: false,
-                    message: 'La configuration actuelle utilise encore un mot de passe. Utilisez le formulaire ci-dessous pour sceller une configuration avec une clé SSH.'
+                    message: i18n.t('ssh.importLegacyBlocked')
                 };
             }
 
             const sealed = sealConfigBundle(current, activationCode, { requireKeyOnly: true });
             const saveRes = await dialog.showSaveDialog(state.mainWindow, {
-                title: 'Enregistrer la configuration scellée KORE',
+                title: i18n.t('dialog.exportTitle'),
                 defaultPath: 'kore-config.kore',
                 filters: [
-                    { name: 'Configuration scellée KORE', extensions: ['kore'] },
-                    { name: 'JSON scellé', extensions: ['json'] }
+                    { name: i18n.t('dialog.exportFilterSealed'), extensions: ['kore'] },
+                    { name: i18n.t('dialog.exportFilterJson'), extensions: ['json'] }
                 ]
             });
 
@@ -157,7 +166,7 @@ function registerAdminHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('upload-custom-save', async (_event, sourcePath) => {
-        if (!shsp.currentModpack) throw new Error('Aucun modpack sélectionné. Créez d\'abord un modpack.');
+        if (!shsp.currentModpack) throw new Error(i18n.t('modpack.noneSelectedCreate'));
         if (state.isProcessing) return { success: false, message: 'Occupé.' };
         state.isProcessing = true;
         try {
@@ -179,7 +188,7 @@ function registerAdminHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('delete-remote-mod', async (_event, filename) => {
-        if (!shsp.currentModpack) throw new Error('Aucun modpack sélectionné. Créez d\'abord un modpack.');
+        if (!shsp.currentModpack) throw new Error(i18n.t('modpack.noneSelectedCreate'));
         log(`ADMIN: Suppression mod ${filename}...`);
         await shsp.ensureConnection();
         await shsp.deleteRemoteMod(filename);
@@ -187,7 +196,7 @@ function registerAdminHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('update-modpack-info', async (_event, { mc, forge, modpack, loader }) => {
-        if (!shsp.currentModpack) throw new Error('Aucun modpack sélectionné. Créez d\'abord un modpack.');
+        if (!shsp.currentModpack) throw new Error(i18n.t('modpack.noneSelectedCreate'));
         try {
             log('ADMIN: Mise à jour versions...');
             await shsp.ensureConnection();
@@ -201,16 +210,16 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('delete-remote-modpack', async (_event, modpackName) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         const target = (typeof modpackName === 'string' && modpackName.trim())
             ? modpackName.trim()
             : shsp.currentModpack;
         if (!target) {
-            return { success: false, message: 'Aucun modpack sélectionné.' };
+            return { success: false, message: i18n.t('modpack.noneSelected') };
         }
         if (state.isServerProcessing && state.activeServerModpack === target) {
-            return { success: false, message: 'Ce PC héberge actuellement ce modpack. Arrêtez d\'abord la session.' };
+            return { success: false, message: i18n.t('server.stopBeforeAction') };
         }
         try {
             const res = await shsp.deleteRemoteModpack(target);
@@ -224,7 +233,7 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('get-remote-disk-space', async () => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         try {
             const res = await shsp.getRemoteDiskSpace();
@@ -237,7 +246,7 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('list-remote-saves', async () => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!shsp.currentModpack) {
             return { success: true, activeVersion: 0, saves: [] };
@@ -253,13 +262,13 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('rollback-remote-save', async (_event, saveId) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!shsp.currentModpack) {
-            return { success: false, message: 'Aucun modpack sélectionné.' };
+            return { success: false, message: i18n.t('modpack.noneSelected') };
         }
         if (state.isServerProcessing && state.activeServerModpack === shsp.currentModpack) {
-            return { success: false, message: 'Arrêtez la session en cours avant de restaurer une sauvegarde.' };
+            return { success: false, message: i18n.t('errors.stopBeforeRollback') };
         }
         try {
             const res = await shsp.rollbackRemoteSave(saveId);
@@ -273,13 +282,13 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('delete-remote-save', async (_event, saveId) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!shsp.currentModpack) {
-            return { success: false, message: 'Aucun modpack sélectionné.' };
+            return { success: false, message: i18n.t('modpack.noneSelected') };
         }
         if (state.isServerProcessing && state.activeServerModpack === shsp.currentModpack) {
-            return { success: false, message: 'Arrêtez la session en cours avant de supprimer une sauvegarde.' };
+            return { success: false, message: i18n.t('errors.stopBeforeDeleteSave') };
         }
         try {
             const res = await shsp.deleteRemoteSave(saveId);
@@ -293,7 +302,7 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('read-server-properties', async () => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!shsp.currentModpack) {
             return { success: true, saveVersion: 0, exists: false, content: '' };
@@ -309,13 +318,13 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('save-server-properties', async (_event, content) => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!shsp.currentModpack) {
-            return { success: false, message: 'Aucun modpack sélectionné.' };
+            return { success: false, message: i18n.t('modpack.noneSelected') };
         }
         if (state.isServerProcessing && state.activeServerModpack === shsp.currentModpack) {
-            return { success: false, message: 'Arrêtez la session en cours avant de modifier server.properties.' };
+            return { success: false, message: i18n.t('errors.stopBeforeProps') };
         }
         try {
             const res = await shsp.saveServerProperties(content);
@@ -328,7 +337,7 @@ function registerAdminHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('upload-mods', async (_event, filePaths) => {
-        if (!shsp.currentModpack) throw new Error('Aucun modpack sélectionné. Créez d\'abord un modpack.');
+        if (!shsp.currentModpack) throw new Error(i18n.t('modpack.noneSelectedCreate'));
         if (state.isProcessing) return { success: false, message: 'Occupé.' };
         state.isProcessing = true;
         try {
@@ -358,8 +367,8 @@ function registerAdminHandlers({ state, shsp }) {
     });
 
     ipcMain.handle('upload-server-mods', async (_event, filePaths) => {
-        if (!shsp.currentModpack) throw new Error('Aucun modpack sélectionné. Créez d\'abord un modpack.');
-        if (state.isProcessing) return { success: false, message: 'Occupé.' };
+        if (!shsp.currentModpack) throw new Error(i18n.t('modpack.noneSelectedCreate'));
+        if (state.isProcessing) return { success: false, message: i18n.t('server.busy') };
         state.isProcessing = true;
         try {
             log(`ADMIN: Upload de ${filePaths.length} mods serveur...`);
@@ -375,7 +384,7 @@ function registerAdminHandlers({ state, shsp }) {
 
     ipcMain.handle('get-remote-console-logs', async () => {
         if (!state.isAdminUnlocked) {
-            return { success: false, message: 'Accès administrateur requis.' };
+            return { success: false, message: i18n.t('admin.accessRequired') };
         }
         if (!shsp.currentModpack) {
             return { success: true, status: 'no-modpack', modpack: null, content: '' };
@@ -400,7 +409,7 @@ function registerAdminHandlers({ state, shsp }) {
         if (!shsp.currentModpack) throw new Error('Aucun modpack sélectionné. Créez d\'abord un modpack.');
         if (state.isServerProcessing && state.activeServerModpack === shsp.currentModpack && state.serverProcess) {
             if (!writeServerCommand(cmd)) {
-                throw new Error('Console locale indisponible.');
+                throw new Error(i18n.t('errors.localConsoleUnavailable'));
             }
             serverLog(`> ${cmd}`);
             return { success: true, mode: 'local' };

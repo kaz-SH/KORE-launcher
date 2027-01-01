@@ -10,6 +10,7 @@ const Client = require('ssh2-sftp-client');
 const semver = require('semver');
 const { app } = require('electron');
 const { buildSshConnectOptions } = require('../security');
+const i18n = require('../i18n');
 
 const adminMethods = {
     // --- MIGRATION LOGIC ---
@@ -80,7 +81,7 @@ const adminMethods = {
     async createModpack(name, loader = 'forge') {
         await this.ensureMain();
         const packPath = this.remoteRoot + '/modpacks/' + name;
-        if (await this.mainSftp.exists(packPath)) throw new Error('Modpack déjà existant.');
+        if (await this.mainSftp.exists(packPath)) throw new Error(i18n.t('modpack.alreadyExists'));
 
         await this.mainSftp.mkdir(packPath, true);
         await this.mainSftp.mkdir(packPath + '/mods');
@@ -147,16 +148,16 @@ const adminMethods = {
     async deleteRemoteModpack(modpackName) {
         const raw = String(modpackName || '').trim();
         if (!raw || raw.includes('/') || raw.includes('\\') || raw === '.' || raw === '..') {
-            throw new Error('Nom de modpack invalide.');
+            throw new Error(i18n.t('modpack.invalidName'));
         }
         const safeName = path.basename(raw);
         if (!safeName || safeName === '.' || safeName === '..') {
-            throw new Error('Nom de modpack invalide.');
+            throw new Error(i18n.t('modpack.invalidName'));
         }
         await this.ensureMain();
         const packPath = `${this.remoteRoot}/modpacks/${safeName}`;
         if (await this.mainSftp.exists(`${packPath}/start.txt`)) {
-            throw new Error('Impossible de supprimer ce modpack pendant qu\'une session est en cours.');
+            throw new Error(i18n.t('errors.deleteModpackWhileRunning'));
         }
         if (await this.mainSftp.exists(packPath)) {
             await this.mainSftp.rmdir(packPath, true);
@@ -261,15 +262,15 @@ const adminMethods = {
     async rollbackRemoteSave(saveId) {
         const id = Number(saveId);
         if (!Number.isInteger(id) || id <= 0) {
-            throw new Error('Identifiant de sauvegarde invalide.');
+            throw new Error(i18n.t('errors.invalidSaveId'));
         }
         await this.ensureMain();
         if (await this.mainSftp.exists(`${this.modpackRoot}/start.txt`)) {
-            throw new Error('Impossible de changer de sauvegarde pendant qu\'une session est en cours.');
+            throw new Error(i18n.t('errors.rollbackWhileRunning'));
         }
         const savePath = `${this.savesRoot}/sauvegarde${id}`;
         if (!(await this.mainSftp.exists(savePath))) {
-            throw new Error(`Sauvegarde sauvegarde${id} introuvable.`);
+            throw new Error(i18n.t('errors.saveNotFound', { id }));
         }
         await this.mainSftp.put(
             Buffer.from(JSON.stringify({ version: id })),
@@ -281,15 +282,15 @@ const adminMethods = {
     async deleteRemoteSave(saveId) {
         const id = Number(saveId);
         if (!Number.isInteger(id) || id <= 0) {
-            throw new Error('Identifiant de sauvegarde invalide.');
+            throw new Error(i18n.t('errors.invalidSaveId'));
         }
         await this.ensureMain();
         if (await this.mainSftp.exists(`${this.modpackRoot}/start.txt`)) {
-            throw new Error('Impossible de supprimer une sauvegarde pendant qu\'une session est en cours.');
+            throw new Error(i18n.t('errors.deleteSaveWhileRunning'));
         }
         const activeVersion = await this.getRemoteVersion();
         if (id === activeVersion) {
-            throw new Error('Impossible de supprimer la sauvegarde active. Activez d\'abord une autre version.');
+            throw new Error(i18n.t('errors.cannotDeleteActiveSave'));
         }
         const savePath = `${this.savesRoot}/sauvegarde${id}`;
         if (await this.mainSftp.exists(savePath)) {
@@ -315,11 +316,11 @@ const adminMethods = {
     async saveServerProperties(content) {
         await this.ensureMain();
         if (await this.mainSftp.exists(`${this.modpackRoot}/start.txt`)) {
-            throw new Error('Impossible de modifier server.properties pendant qu\'une session est en cours.');
+            throw new Error(i18n.t('errors.cannotEditPropsWhileRunning'));
         }
         const saveVersion = await this.getRemoteVersion();
         if (saveVersion <= 0) {
-            throw new Error('Aucune sauvegarde serveur initialisée pour ce modpack.');
+            throw new Error(i18n.t('admin.modsEmptyNoSave'));
         }
         const remoteSaveDir = `${this.savesRoot}/sauvegarde${saveVersion}`;
         const propsPath = `${remoteSaveDir}/server.properties`;
@@ -373,7 +374,7 @@ const adminMethods = {
 
     async downloadUpdate(localPath, filename, onProgress) {
         const cfg = this.getConfig();
-        if (!filename) throw new Error("Nom du fichier de mise à jour manquant.");
+        if (!filename) throw new Error(i18n.t('admin.updMissingName'));
 
         const sftp = new Client();
 
@@ -381,7 +382,7 @@ const adminMethods = {
             await sftp.connect(buildSshConnectOptions(cfg));
             const updateFile = cfg.remoteRoot + '/launcher_update/' + filename;
             const exists = await sftp.exists(updateFile);
-            if (!exists) throw new Error(`Fichier ${filename} introuvable sur le serveur.`);
+            if (!exists) throw new Error(i18n.t('errors.noRemoteFile', { filename }));
 
             const options = {};
             if (onProgress) {
@@ -445,11 +446,11 @@ const adminMethods = {
 
     async uploadLauncherUpdate(localPath, onProgress) {
         if (!localPath || typeof localPath !== 'string' || !fs.existsSync(localPath)) {
-            throw new Error("Fichier exécutable local introuvable.");
+            throw new Error(i18n.t('admin.updFileNotFound'));
         }
         const safeName = path.basename(localPath);
         if (!safeName.toLowerCase().endsWith('.exe')) {
-            throw new Error("Seuls les fichiers .exe sont acceptés.");
+            throw new Error(i18n.t('admin.updExeOnly'));
         }
 
         const cfg = this.getConfig();
@@ -482,7 +483,7 @@ const adminMethods = {
     async deleteLauncherUpdate(filename) {
         const safeName = path.basename(String(filename || '').trim());
         if (!safeName || safeName === '.' || safeName === '..') {
-            throw new Error("Nom de fichier invalide.");
+            throw new Error(i18n.t('errors.invalidFileName'));
         }
         await this.ensureMain();
         const remotePath = `${this.remoteRoot}/launcher_update/${safeName}`;
@@ -551,11 +552,11 @@ const adminMethods = {
         await this.ensureMain();
         const lockPath = this.modpackRoot + '/start.txt';
         if (await this.mainSftp.exists(lockPath)) {
-            throw new Error("Impossible de modifier les mods serveur pendant qu'une session est en cours.");
+            throw new Error(i18n.t('errors.cannotEditModsWhileRunning'));
         }
         const remoteVer = await this.getRemoteVersion();
         if (remoteVer <= 0) {
-            throw new Error("Aucune sauvegarde serveur trouvée sur le SFTP.");
+            throw new Error(i18n.t('errors.noServerSaveSftp'));
         }
         const safeName = path.basename(filename);
         const remoteSaveDir = `${this.savesRoot}/sauvegarde${remoteVer}`;
@@ -571,11 +572,11 @@ const adminMethods = {
         await this.ensureMain();
         const lockPath = this.modpackRoot + '/start.txt';
         if (await this.mainSftp.exists(lockPath)) {
-            throw new Error("Impossible d'envoyer des mods serveur pendant qu'une session est en cours.");
+            throw new Error(i18n.t('errors.cannotUploadModsWhileRunning'));
         }
         const remoteVer = await this.getRemoteVersion();
         if (remoteVer <= 0) {
-            throw new Error("Aucune sauvegarde serveur initialisée pour ce modpack. Importez d'abord une sauvegarde dans l'onglet Sauvegardes.");
+            throw new Error(i18n.t('errors.noServerSaveInitMods'));
         }
 
         const remoteSaveDir = `${this.savesRoot}/sauvegarde${remoteVer}`;

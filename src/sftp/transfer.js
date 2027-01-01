@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const Client = require('ssh2-sftp-client');
 const { buildSshConnectOptions } = require('../security');
+const i18n = require('../i18n');
 
 const transferMethods = {
     // --- MOTEUR DE TRANSFERT SFTP NATIF (100% EN MÉMOIRE — ZÉRO CLÉ SUR DISQUE) ---
@@ -22,7 +23,7 @@ const transferMethods = {
                     totalBytes: progressConfig.totalBytes || 0,
                     current: 0,
                     total: 0,
-                    filename: 'Terminé',
+                    filename: i18n.t('progress.done'),
                     speedBytesPerSec: 0
                 });
             }
@@ -149,7 +150,7 @@ const transferMethods = {
                         } catch (err) {
                             transferredBytes = Math.max(0, transferredBytes - fileTransferred);
                             if (attempt >= maxAttempts) {
-                                throw new Error(`Échec transfert SFTP (${baseName}) : ${err.message}`);
+                                throw new Error(i18n.t('errors.transferFailed', { file: baseName, message: err.message }));
                             }
                             await new Promise((r) => setTimeout(r, 500 * attempt));
                         }
@@ -168,7 +169,7 @@ const transferMethods = {
                     totalBytes: totalBytes || transferredBytes,
                     current: totalFiles,
                     total: totalFiles,
-                    filename: 'Terminé',
+                    filename: i18n.t('progress.done'),
                     speedBytesPerSec: 0
                 });
             }
@@ -243,7 +244,7 @@ const transferMethods = {
                     await c.connect(connectOpts);
                     if (!this._supportsSftpHardlink(c)) {
                         try { await c.end(); } catch (_) {}
-                        const unsupportedErr = new Error('Extension SFTP hardlink@openssh.com non supportée par le serveur.');
+                        const unsupportedErr = new Error(i18n.t('errors.hardlinkUnsupported'));
                         unsupportedErr.code = 'HARDLINK_UNSUPPORTED';
                         throw unsupportedErr;
                     }
@@ -296,7 +297,7 @@ const transferMethods = {
             };
 
             await Promise.all(workers.map((w) => runWorker(w)));
-            emitLinkProgress('Liens prêts', true);
+            emitLinkProgress(i18n.t('progress.linksReady'), true);
             return { linkedCount, failedItems };
         } finally {
             await Promise.all(workers.map((w) => w.end().catch(() => {})));
@@ -466,7 +467,7 @@ const transferMethods = {
                 totalBytes: 0,
                 current: 0,
                 total: 0,
-                filename: 'Déjà à jour',
+                filename: i18n.t('progress.upToDate'),
                 speedBytesPerSec: 0
             });
         }

@@ -8,6 +8,7 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain } = require('electron');
 const { saveConfig, parseImportedConfig, shredAndDeleteFile } = require('../security');
 const shsp = require('../sftp/ShspManager');
+const i18n = require('../i18n');
 const { state } = require('./state');
 
 /**
@@ -80,7 +81,7 @@ async function importConfigFromFile(selectedPath, parentWindow = null) {
             if (err.code === 'ACTIVATION_CODE_REQUIRED' || err.code === 'INVALID_ACTIVATION_CODE') {
                 const promptRes = await promptActivationCode(
                     parentWindow,
-                    err.code === 'INVALID_ACTIVATION_CODE' ? 'Code d\'activation incorrect. Réessayez.' : lastCodeError
+                    err.code === 'INVALID_ACTIVATION_CODE' ? i18n.t('prompt.invalidCode') : lastCodeError
                 );
                 if (!promptRes || promptRes.cancelled) {
                     return { success: false, cancelled: true };
@@ -99,7 +100,7 @@ async function importConfigFromFile(selectedPath, parentWindow = null) {
 
     const saved = saveConfig(importedConfig);
     if (!saved) {
-        throw new Error('Impossible d\'enregistrer la configuration chiffrée localement.');
+        throw new Error(i18n.t('errors.saveLocalConfig'));
     }
     state.wasLegacyPasswordConfigPurged = false;
     shsp.reloadConfig();

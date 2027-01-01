@@ -4,6 +4,8 @@
 (function (ui) {
     'use strict';
 
+    const t = ui.t;
+
     function startSplashSequence() {
         const engine = document.getElementById('kore-engine');
         const status = document.getElementById('splash-status');
@@ -56,10 +58,10 @@
         if (reducedMotion || !canvas) {
             engine.classList.add('expanded');
             if (status) {
-                status.textContent = 'KORE PRÊT';
+                status.textContent = t('splash.ready');
                 status.style.color = '#818cf8';
             }
-            if (telemetry) telemetry.textContent = 'LHC • 13.6 TeV • STABLE';
+            if (telemetry) telemetry.textContent = t('splash.telemetryStable');
             schedule(finishSplash, 1400);
             return;
         }
@@ -373,13 +375,13 @@
 
         rafId = requestAnimationFrame(renderFrame);
 
-        if (status) status.textContent = 'CALIBRATION DU CHAMP';
+        if (status) status.textContent = t('splash.calibrating').toUpperCase();
 
         schedule(() => {
             phase = 1;
             engine.classList.add('glitching');
             if (status) {
-                status.textContent = 'INJECTION DES FAISCEAUX';
+                status.textContent = t('splash.injecting').toUpperCase();
                 status.style.color = '#94a3b8';
             }
         }, 520);
@@ -389,7 +391,7 @@
             triggerCollision(performance.now());
             engine.classList.add('expanded');
             if (status) {
-                status.textContent = 'COLLISION • OUVERTURE DU NOYAU';
+                status.textContent = t('splash.collision').toUpperCase();
                 status.style.color = '#38bdf8';
             }
         }, 1150);
@@ -398,10 +400,10 @@
             phase = 3;
             engine.classList.remove('glitching');
             if (status) {
-                status.textContent = 'KORE PRÊT';
+                status.textContent = t('splash.ready');
                 status.style.color = '#818cf8';
             }
-            if (telemetry) telemetry.textContent = 'LHC • 13.6 TeV • STABLE';
+            if (telemetry) telemetry.textContent = t('splash.telemetryStable');
         }, 2000);
 
         schedule(() => {

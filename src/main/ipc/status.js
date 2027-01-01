@@ -7,6 +7,7 @@ const { ipcMain } = require('electron');
 const { loadConfig } = require('../../security');
 const { classifySshError } = require('../sshErrors');
 const { log } = require('../state');
+const i18n = require('../../i18n');
 
 function registerStatusHandlers({ state, shsp }) {
     ipcMain.handle('check-maintenance-status', async () => {
@@ -52,8 +53,8 @@ function registerStatusHandlers({ state, shsp }) {
                 return {
                     connected: false,
                     reason: 'legacy-purged',
-                    badge: 'Mise à jour de sécurité',
-                    message: 'Vos anciens identifiants par mot de passe ont été supprimés automatiquement. Chargez le nouveau fichier de configuration (.kore) avec clé SSH fourni par votre administrateur.',
+                    badge: i18n.t('ssh.securityUpgradeBadge'),
+                    message: i18n.t('ssh.securityUpgradeMessage'),
                     detail: ''
                 };
             }

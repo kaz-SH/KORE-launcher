@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state } = ui;
+    const { ipc, dom, state, t } = ui;
 
     function syncModalBodyClass() {
         const anyModalOpen = [
@@ -22,12 +22,12 @@
         if (!dom.btnPlayClient || state.isGameRunning) return;
         if (!state.hasAvailableModpack) {
             dom.btnPlayClient.disabled = true;
-            dom.btnPlayClient.title = 'Aucun modpack encore créé';
+            dom.btnPlayClient.title = t('play.launchBtnTitleNoPack');
             return;
         }
         if (!state.isUserLoggedIn) {
             dom.btnPlayClient.disabled = true;
-            dom.btnPlayClient.title = 'Connectez-vous pour lancer le jeu';
+            dom.btnPlayClient.title = t('play.launchBtnTitleLogin');
         } else {
             dom.btnPlayClient.disabled = false;
             dom.btnPlayClient.title = '';
@@ -39,19 +39,19 @@
         if (!state.hasAvailableModpack) {
             dom.btnStartServer.disabled = true;
             dom.btnStartServer.style.opacity = '0.5';
-            dom.btnStartServer.title = 'Aucun modpack encore créé';
+            dom.btnStartServer.title = t('play.launchBtnTitleNoPack');
             return;
         }
         if (!state.isUserLoggedIn) {
             dom.btnStartServer.disabled = true;
             dom.btnStartServer.style.opacity = '0.5';
-            dom.btnStartServer.title = 'Connectez-vous pour héberger une session';
+            dom.btnStartServer.title = t('server.hostTitleLogin');
             return;
         }
         if (state.isServerLockedRemote) {
             dom.btnStartServer.disabled = true;
             dom.btnStartServer.style.opacity = '0.5';
-            dom.btnStartServer.title = 'Une session serveur est déjà en cours';
+            dom.btnStartServer.title = t('server.hostTitleRunning');
         } else {
             dom.btnStartServer.disabled = false;
             dom.btnStartServer.style.opacity = '1';
@@ -76,6 +76,7 @@
     }
 
     function updateAuthUI(profile = null) {
+        state.currentProfile = profile;
         state.isUserLoggedIn = Boolean(profile);
 
         if (profile) {
@@ -85,18 +86,18 @@
                 dom.profileStatusDot.className = 'absolute -bottom-0.5 -right-0.5 size-2.5 bg-emerald-400 rounded-full border-2 border-[#07090e]';
             }
             if (dom.profileStatusText) {
-                dom.profileStatusText.textContent = 'En ligne';
+                dom.profileStatusText.textContent = t('profile.online');
                 dom.profileStatusText.className = 'text-indigo-300 text-[11px] font-medium';
             }
             if (dom.btnSidebarLogin) dom.btnSidebarLogin.classList.add('hidden');
             if (dom.btnLogout) dom.btnLogout.classList.remove('hidden');
         } else {
-            if (dom.profileName) dom.profileName.textContent = 'Non connecté';
+            if (dom.profileName) dom.profileName.textContent = t('profile.notConnected');
             if (dom.profileStatusDot) {
                 dom.profileStatusDot.className = 'absolute -bottom-0.5 -right-0.5 size-2.5 bg-slate-500 rounded-full border-2 border-[#07090e]';
             }
             if (dom.profileStatusText) {
-                dom.profileStatusText.textContent = 'Connexion requise';
+                dom.profileStatusText.textContent = t('profile.loginRequired');
                 dom.profileStatusText.className = 'text-slate-400 text-[11px] font-medium';
             }
             if (dom.btnSidebarLogin) dom.btnSidebarLogin.classList.remove('hidden');
@@ -108,32 +109,33 @@
     }
 
     function showSshRequiredOverlay(info) {
+        state.lastSshOverlayInfo = info;
         const isObj = info && typeof info === 'object';
         const reason = isObj ? (info.reason || 'unknown') : 'unknown';
-        const badge = isObj && info.badge ? info.badge : 'Erreur de connexion SSH';
+        const badge = isObj && info.badge ? info.badge : t('ssh.errorBadge');
         const message = isObj ? (info.message || 'Impossible de joindre le serveur SSH.') : (String(info || '') || 'Impossible de joindre le serveur SSH.');
         const detail = isObj && info.detail ? String(info.detail) : '';
 
         if (dom.sshRequiredTitle && dom.sshRequiredSubtitle) {
             if (reason === 'legacy-purged') {
-                dom.sshRequiredTitle.textContent = 'Mise à jour de sécurité requise';
-                dom.sshRequiredSubtitle.textContent = 'L\'accès par mot de passe a été désactivé. Importez le nouveau fichier de configuration (.kore) fourni par votre administrateur.';
+                dom.sshRequiredTitle.textContent = t('ssh.securityUpgradeTitle');
+                dom.sshRequiredSubtitle.textContent = t('ssh.securityUpgradeSubtitle');
             } else if (reason === 'no-config') {
-                dom.sshRequiredTitle.textContent = 'Configuration du launcher requise';
-                dom.sshRequiredSubtitle.textContent = 'Aucune configuration n\'est encore enregistrée. Chargez le fichier fourni par votre administrateur pour commencer.';
+                dom.sshRequiredTitle.textContent = t('ssh.noConfigTitle');
+                dom.sshRequiredSubtitle.textContent = t('ssh.noConfigSubtitle');
             } else if (reason === 'auth-failed') {
-                dom.sshRequiredTitle.textContent = 'Accès au serveur refusé';
-                dom.sshRequiredSubtitle.textContent = 'Le serveur est bien en ligne, mais votre accès n\'est plus valide. Demandez le nouveau fichier de configuration à votre administrateur.';
+                dom.sshRequiredTitle.textContent = t('ssh.authFailedTitle');
+                dom.sshRequiredSubtitle.textContent = t('ssh.authFailedSubtitle');
             } else {
-                dom.sshRequiredTitle.textContent = 'Erreur de connexion au serveur';
-                dom.sshRequiredSubtitle.textContent = 'Le launcher n\'arrive pas à se connecter au serveur. Vérifiez votre connexion Internet, réessayez dans un instant ou contactez votre administrateur.';
+                dom.sshRequiredTitle.textContent = t('ssh.defaultTitle');
+                dom.sshRequiredSubtitle.textContent = t('ssh.errorSubtitle');
             }
         }
         if (dom.sshRequiredBadge) dom.sshRequiredBadge.textContent = badge;
         if (dom.sshRequiredReason) dom.sshRequiredReason.textContent = message;
         if (dom.sshRequiredDetail) {
             if (detail && detail !== message) {
-                dom.sshRequiredDetail.textContent = `Détail : ${detail}`;
+                dom.sshRequiredDetail.textContent = t('ssh.detailPrefix', { detail });
                 dom.sshRequiredDetail.title = detail;
                 dom.sshRequiredDetail.classList.remove('hidden');
             } else {
@@ -177,11 +179,11 @@
                 return true;
             }
             state.sshConnected = false;
-            showSshRequiredOverlay(ssh || { badge: 'Erreur de connexion SSH', message: 'Impossible de joindre le serveur SSH.' });
+            showSshRequiredOverlay(ssh || { badge: t('ssh.errorBadge'), message: t('ssh.unreachable') });
             return false;
         } catch (e) {
             state.sshConnected = false;
-            showSshRequiredOverlay({ reason: 'unknown', badge: 'Erreur de connexion SSH', message: e.message || 'Impossible de joindre le serveur SSH.' });
+            showSshRequiredOverlay({ reason: 'unknown', badge: t('ssh.errorBadge'), message: e.message || t('ssh.unreachable') });
             return false;
         }
     }
@@ -197,11 +199,11 @@
                 return true;
             }
             state.sshConnected = false;
-            showSshRequiredOverlay(ssh || { badge: 'Erreur de connexion SSH', message: 'Connexion SSH impossible.' });
+            showSshRequiredOverlay(ssh || { badge: t('ssh.errorBadge'), message: t('ssh.impossible') });
             return false;
         } catch (e) {
             state.sshConnected = false;
-            showSshRequiredOverlay({ reason: 'unknown', badge: 'Erreur de connexion SSH', message: e.message || 'Connexion SSH impossible.' });
+            showSshRequiredOverlay({ reason: 'unknown', badge: t('ssh.errorBadge'), message: e.message || t('ssh.impossible') });
             return false;
         }
     }
@@ -237,21 +239,21 @@
         try {
             const newVersion = await ipc.invoke('check-update');
             if (newVersion) {
-                updateBannerText.textContent = `Version ${newVersion} disponible. Mettez à jour pour continuer !`;
+                updateBannerText.textContent = t('update.available', { version: newVersion });
                 updateBanner.classList.remove('hidden');
 
                 btnStartUpdate.addEventListener('click', async () => {
                     btnStartUpdate.disabled = true;
-                    btnStartUpdate.innerHTML = 'Téléchargement...';
+                    btnStartUpdate.innerHTML = t('update.downloading');
                     if (progressContainer) progressContainer.classList.remove('hidden');
 
                     try {
                         await ipc.invoke('perform-update');
                     } catch (e) {
-                        btnStartUpdate.innerHTML = 'Erreur !';
+                        btnStartUpdate.innerHTML = t('update.error');
                         setTimeout(() => {
                             btnStartUpdate.disabled = false;
-                            btnStartUpdate.innerHTML = 'Réessayer';
+                            btnStartUpdate.innerHTML = t('common.retry');
                         }, 2000);
                     }
                 });
@@ -294,22 +296,22 @@
             if (isInstalled) {
                 if (dom.btnUninstallPack) {
                     dom.btnUninstallPack.classList.remove('hidden', 'opacity-20', 'cursor-not-allowed');
-                    dom.btnUninstallPack.title = 'Désinstaller ce modpack localement';
+                    dom.btnUninstallPack.title = t('play.uninstallTitle');
                 }
                 if (dom.btnOpenFolder) {
                     dom.btnOpenFolder.classList.remove('hidden', 'opacity-20', 'cursor-not-allowed');
-                    dom.btnOpenFolder.title = 'Ouvrir le dossier du jeu';
+                    dom.btnOpenFolder.title = t('play.openFolderAria');
                 }
             } else {
                 if (dom.btnUninstallPack) {
                     dom.btnUninstallPack.classList.remove('hidden');
                     dom.btnUninstallPack.classList.add('opacity-20', 'cursor-not-allowed');
-                    dom.btnUninstallPack.title = "Ce modpack n'est pas installé localement (ou a été remplacé par un autre)";
+                    dom.btnUninstallPack.title = t('play.uninstallNotInstalled');
                 }
                 if (dom.btnOpenFolder) {
                     dom.btnOpenFolder.classList.remove('hidden');
                     dom.btnOpenFolder.classList.add('opacity-20', 'cursor-not-allowed');
-                    dom.btnOpenFolder.title = "Ce modpack n'est pas encore installé";
+                    dom.btnOpenFolder.title = t('play.openFolderNotInstalled');
                 }
             }
         } catch (e) { console.error(e); }
@@ -324,7 +326,7 @@
                 selectEl.innerHTML = '';
                 const opt = document.createElement('option');
                 opt.value = '';
-                opt.textContent = 'Aucun modpack encore créé';
+                opt.textContent = t('modpack.noneCreated');
                 opt.disabled = true;
                 opt.selected = true;
                 selectEl.appendChild(opt);
@@ -338,7 +340,7 @@
                 await selectModpack(null);
                 if (dom.btnP2pJoin) dom.btnP2pJoin.disabled = true;
                 const btnText = document.getElementById('p2p-join-btn-text');
-                if (btnText) btnText.textContent = 'Aucun modpack disponible';
+                if (btnText) btnText.textContent = t('modpack.noneAvailable');
             } else {
                 state.hasAvailableModpack = true;
                 const populateSelect = (selectEl) => {
@@ -423,7 +425,7 @@
             if (dom.btnUninstallPack.classList.contains('cursor-not-allowed')) return;
 
             const current = dom.mainModpackSelect.value;
-            if (!confirm(`Voulez-vous vraiment désinstaller le modpack "${current}" de cet ordinateur ?\n\nCela supprimera TOUS les fichiers locaux (Sauvegardes, Mods, Configs).`)) return;
+            if (!confirm(t('play.uninstallConfirm', { name: current }))) return;
 
             const originalIcon = dom.btnUninstallPack.innerHTML;
             dom.btnUninstallPack.innerHTML = '<span class="animate-spin text-xs">...</span>';
@@ -431,13 +433,13 @@
             try {
                 const res = await ipc.invoke('delete-local-modpack', current);
                 if (res.success) {
-                    alert(`Le modpack "${current}" a été supprimé.`);
+                    alert(t('play.uninstallDone', { name: current }));
                     updateUninstallState();
                 } else {
-                    alert('Erreur: ' + res.message);
+                    alert(t('common.errorPrefix', { message: res.message }));
                 }
             } catch (e) {
-                alert('Erreur: ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             }
             dom.btnUninstallPack.innerHTML = originalIcon;
         });

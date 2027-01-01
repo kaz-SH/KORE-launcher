@@ -11,6 +11,7 @@ const { ipcMain } = require('electron');
 const { Client, Authenticator } = require('minecraft-launcher-core');
 const treeKill = require('tree-kill');
 const { loadConfig } = require('../../security');
+const i18n = require('../../i18n');
 const NetworkClient = require('../../network/NetworkClient');
 const { classifySshError } = require('../sshErrors');
 const { resolveJavaPath, ensureForgeInstaller } = require('../java');
@@ -127,16 +128,16 @@ function registerGameHandlers(ctx) {
             }
             return { success: true };
         }
-        return { success: false, message: 'Aucun processus client actif.' };
+        return { success: false, message: i18n.t('server.noActiveClient') };
     });
 
     ipcMain.handle('start-local-server', async (_event, { serverRam }) => {
         if (!state.userProfile) {
-            return { success: false, message: 'Veuillez vous connecter (en bas à gauche) avant d\'héberger une session.' };
+            return { success: false, message: i18n.t('server.loginBeforeHost') };
         }
-        if (state.isServerProcessing) return { success: false, message: 'Serveur déjà en cours.' };
+        if (state.isServerProcessing) return { success: false, message: i18n.t('server.alreadyRunning') };
         if (!shsp.currentModpack) {
-            return { success: false, message: 'Aucun modpack encore créé. Créez-en un depuis le panneau d\'administration.' };
+            return { success: false, message: i18n.t('modpack.noneSelectedCreateFirst') };
         }
 
         const sshCfg = loadConfig();
@@ -145,8 +146,8 @@ function registerGameHandlers(ctx) {
                 success: false,
                 sshError: {
                     reason: 'no-config',
-                    badge: 'Aucune configuration',
-                    message: 'Aucun fichier de configuration SSH n\'est enregistré. Chargez votre fichier .kore ou config.json.',
+                    badge: i18n.t('ssh.noConfigBadge'),
+                    message: i18n.t('ssh.noConfigMessage'),
                     detail: ''
                 }
             };
@@ -212,7 +213,7 @@ function registerGameHandlers(ctx) {
             }
 
             if (!p2pStarted && !sshRelayStarted) {
-                throw new Error('Impossible d\'ouvrir le P2P direct ni le relais Reverse SSH.');
+                throw new Error(i18n.t('errors.networkInitFailed'));
             }
 
             if (!fs.existsSync(localServerDir)) fs.mkdirSync(localServerDir, { recursive: true });
@@ -271,7 +272,7 @@ function registerGameHandlers(ctx) {
             startRemoteCommandLoop();
             startLiveLogPublisher(state.activeServerModpack);
 
-            return { success: true, message: 'Serveur démarré.' };
+            return { success: true, message: i18n.t('server.started') };
         } catch (error) {
             console.error(error);
             log('ERREUR FATALE: ' + error.message);
@@ -301,11 +302,11 @@ function registerGameHandlers(ctx) {
 
     ipcMain.handle('launch-client', async (_event, { clientRam }) => {
         if (!state.userProfile) {
-            return { success: false, message: 'Veuillez vous connecter (en bas à gauche) avant de lancer le jeu.' };
+            return { success: false, message: i18n.t('server.loginBeforePlay') };
         }
-        if (state.isClientProcessing) return { success: false, message: 'Client déjà en cours de lancement.' };
+        if (state.isClientProcessing) return { success: false, message: i18n.t('server.clientAlreadyLaunching') };
         if (!shsp.currentModpack) {
-            return { success: false, message: 'Aucun modpack encore créé. Créez-en un depuis le panneau d\'administration.' };
+            return { success: false, message: i18n.t('modpack.noneSelectedCreateFirst') };
         }
 
         const sshCfg = loadConfig();
@@ -339,7 +340,7 @@ function registerGameHandlers(ctx) {
                 remoteVersion = await shsp.getRemoteMcVersion();
 
                 if (!remoteVersion) {
-                    throw new Error('Version distante non trouvée ou vide.');
+                    throw new Error(i18n.t('errors.remoteVersionMissing'));
                 }
                 log(`Version détectée : ${remoteVersion}`);
 

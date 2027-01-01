@@ -3,6 +3,8 @@
 
 'use strict';
 
+const i18n = require('../i18n');
+
 const RECOVERABLE_NETWORK_CODES = new Set([
     'ECONNRESET',
     'EPIPE',
@@ -35,8 +37,8 @@ function classifySshError(err) {
     ) {
         return {
             reason: 'auth-failed',
-            badge: 'Identifiants / Clé SSH refusés',
-            message: 'Le serveur répond bien, mais votre clé SSH ou mot de passe a été refusé (clé révoquée ou modifiée par l\'administrateur).',
+            badge: i18n.t('ssh.authFailedBadge'),
+            message: i18n.t('ssh.authFailedMessage'),
             detail: raw
         };
     }
@@ -44,8 +46,8 @@ function classifySshError(err) {
     if (code === 'ETIMEDOUT' || code === 'ESOCKETTIMEDOUT' || /Timed out|timeout/i.test(raw)) {
         return {
             reason: 'timeout',
-            badge: 'Délai dépassé (Timeout)',
-            message: 'Le serveur ne répond pas dans les temps : il est peut-être éteint (down), en cours de redémarrage ou bloqué par un pare-feu.',
+            badge: i18n.t('ssh.timeoutBadge'),
+            message: i18n.t('ssh.timeoutMessage'),
             detail: code || raw
         };
     }
@@ -53,8 +55,8 @@ function classifySshError(err) {
     if (['ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'ECONNRESET'].includes(code) || /ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|ECONNRESET/i.test(raw)) {
         return {
             reason: 'connection-refused',
-            badge: 'Serveur hors-ligne / Port fermé',
-            message: 'Connexion refusée : le serveur SSH est probablement éteint (down) ou le port configuré est fermé.',
+            badge: i18n.t('ssh.refusedBadge'),
+            message: i18n.t('ssh.refusedMessage'),
             detail: code || raw
         };
     }
@@ -62,8 +64,8 @@ function classifySshError(err) {
     if (['ENOTFOUND', 'EAI_AGAIN'].includes(code) || /ENOTFOUND|EAI_AGAIN/i.test(raw)) {
         return {
             reason: 'dns-failed',
-            badge: 'Adresse introuvable / Réseau',
-            message: 'Impossible de résoudre l\'adresse du serveur. Vérifiez votre connexion Internet ou l\'adresse configurée.',
+            badge: i18n.t('ssh.dnsBadge'),
+            message: i18n.t('ssh.dnsMessage'),
             detail: code || raw
         };
     }
@@ -71,16 +73,16 @@ function classifySshError(err) {
     if (/getSftpChannel|Packet length|Subsystem/i.test(raw)) {
         return {
             reason: 'sftp-failed',
-            badge: 'Service SFTP en erreur',
-            message: 'L\'authentification SSH a réussi, mais le service SFTP du serveur a renvoyé une erreur de configuration.',
+            badge: i18n.t('ssh.errorBadge'),
+            message: i18n.t('ssh.sftpConfigMessage'),
             detail: raw
         };
     }
 
     return {
         reason: 'unknown',
-        badge: 'Erreur de connexion SSH',
-        message: raw || 'Impossible de joindre le serveur SSH.',
+        badge: i18n.t('ssh.errorBadge'),
+        message: raw || i18n.t('ssh.unreachable'),
         detail: code
     };
 }

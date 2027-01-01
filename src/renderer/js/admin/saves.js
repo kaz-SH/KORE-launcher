@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, dom, state, getFilePath, dirname } = ui;
+    const { ipc, dom, state, getFilePath, dirname, t } = ui;
 
     const admSavesList = document.getElementById('adm-saves-list');
     const admSavesBadge = document.getElementById('adm-saves-badge');
@@ -15,10 +15,10 @@
         if (!admSavesList) return;
         if (!state.hasAvailableModpack) {
             if (admSavesBadge) admSavesBadge.classList.add('hidden');
-            admSavesList.innerHTML = '<p class="text-center text-slate-400 text-xs pt-4">Aucun modpack encore créé.</p>';
+            admSavesList.innerHTML = `<p class="text-center text-slate-400 text-xs pt-4">${t('admin.savesNoPack')}</p>`;
             return;
         }
-        admSavesList.innerHTML = '<p class="text-center text-white/30 text-xs italic pt-4">Chargement...</p>';
+        admSavesList.innerHTML = `<p class="text-center text-white/30 text-xs italic pt-4">${t('common.loadingDots')}</p>`;
         try {
             const res = await ipc.invoke('list-remote-saves');
             if (!res || !res.success) {
@@ -27,7 +27,7 @@
             const saves = Array.isArray(res.saves) ? res.saves : [];
             if (admSavesBadge) {
                 if (res.activeVersion > 0) {
-                    admSavesBadge.textContent = `Active : sauvegarde${res.activeVersion}`;
+                    admSavesBadge.textContent = t('admin.savesActiveBadge', { version: res.activeVersion });
                     admSavesBadge.classList.remove('hidden');
                 } else {
                     admSavesBadge.classList.add('hidden');
@@ -37,7 +37,7 @@
             if (saves.length === 0) {
                 const p = document.createElement('p');
                 p.className = 'text-center text-slate-400 text-xs pt-4';
-                p.textContent = 'Aucune sauvegarde trouvée pour ce modpack.';
+                p.textContent = t('admin.savesEmpty');
                 admSavesList.appendChild(p);
                 return;
             }
@@ -57,7 +57,7 @@
                 if (save.isActive) {
                     const activeBadge = document.createElement('span');
                     activeBadge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-                    activeBadge.textContent = 'Active';
+                    activeBadge.textContent = t('admin.savesActive');
                     left.appendChild(activeBadge);
                 }
 
@@ -67,7 +67,7 @@
                 if (save.sizeBytes !== null) parts.push(ui.formatFileSizeBytes(save.sizeBytes));
                 if (save.fileCount !== null) parts.push(`${save.fileCount} fich.`);
                 if (save.modifyTime) {
-                    parts.push(new Date(save.modifyTime).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }));
+                    parts.push(new Date(save.modifyTime).toLocaleDateString(window.KoreI18n ? window.KoreI18n.getDateLocale() : 'en-US', { day: '2-digit', month: '2-digit', year: '2-digit' }));
                 }
                 metaSpan.textContent = parts.join(' • ');
                 left.appendChild(metaSpan);
@@ -79,22 +79,22 @@
                     const rollbackBtn = document.createElement('button');
                     rollbackBtn.type = 'button';
                     rollbackBtn.className = 'px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-600 text-indigo-200 hover:text-white text-[11px] font-semibold transition-colors';
-                    rollbackBtn.textContent = 'Activer';
-                    rollbackBtn.title = `Revenir à ${save.name}`;
+                    rollbackBtn.textContent = t('admin.savesActivate');
+                    rollbackBtn.title = t('admin.savesRollbackTitle', { name: save.name });
                     rollbackBtn.addEventListener('click', async () => {
-                        if (!confirm(`Activer "${save.name}" comme sauvegarde courante (Rollback) ?\n\nLe prochain démarrage serveur utilisera cette version.`)) return;
+                        if (!confirm(t('admin.savesRollbackConfirm', { name: save.name }))) return;
                         rollbackBtn.disabled = true;
                         try {
                             const r = await ipc.invoke('rollback-remote-save', save.id);
                             if (!r || !r.success) {
-                                alert('Erreur : ' + ((r && r.message) || 'Rollback impossible.'));
+                                alert(t('common.errorPrefix', { message: (r && r.message) || t('admin.savesRollbackFailed') }));
                                 rollbackBtn.disabled = false;
                                 return;
                             }
-                            alert(`Rollback effectué : "${save.name}" est maintenant active.`);
+                            alert(t('admin.savesRollbackDone', { name: save.name }));
                             await loadSavesList();
                         } catch (e) {
-                            alert('Erreur : ' + e.message);
+                            alert(t('common.errorPrefix', { message: e.message }));
                             rollbackBtn.disabled = false;
                         }
                     });
@@ -103,22 +103,22 @@
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.className = 'p-1 rounded-lg text-red-400 hover:text-white hover:bg-red-500/30 transition-colors';
-                    delBtn.title = `Supprimer ${save.name}`;
+                    delBtn.title = t('admin.modsDeleteTitle', { file: save.name });
                     delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
                     delBtn.addEventListener('click', async () => {
-                        if (!confirm(`Supprimer définitivement "${save.name}" du serveur ?`)) return;
+                        if (!confirm(t('admin.savesDeleteConfirm', { name: save.name }))) return;
                         delBtn.disabled = true;
                         try {
                             const r = await ipc.invoke('delete-remote-save', save.id);
                             if (!r || !r.success) {
-                                alert('Erreur : ' + ((r && r.message) || 'Suppression impossible.'));
+                                alert(t('common.errorPrefix', { message: (r && r.message) || t('admin.savesDeleteFailed') }));
                                 delBtn.disabled = false;
                                 return;
                             }
                             await loadSavesList();
                             ui.loadAdminDiskSpace().catch(() => {});
                         } catch (e) {
-                            alert('Erreur : ' + e.message);
+                            alert(t('common.errorPrefix', { message: e.message }));
                             delBtn.disabled = false;
                         }
                     });
@@ -133,7 +133,7 @@
             admSavesList.innerHTML = '';
             const errP = document.createElement('p');
             errP.className = 'text-red-400 text-xs text-center pt-4';
-            errP.textContent = 'Erreur : ' + e.message;
+            errP.textContent = t('common.errorPrefix', { message: e.message });
             admSavesList.appendChild(errP);
         }
     }
@@ -142,25 +142,25 @@
 
     if (dom.btnUploadCustomSave && mpSaveUpload) {
         dom.btnUploadCustomSave.addEventListener('click', async () => {
-            if (!state.hasAvailableModpack) return alert('Aucun modpack encore créé.');
+            if (!state.hasAvailableModpack) return alert(t('modpack.noneCreated'));
             const files = mpSaveUpload.files;
-            if (files.length === 0) return alert('Veuillez sélectionner un dossier de sauvegarde.');
+            if (files.length === 0) return alert(t('admin.savesSelectFolder'));
 
             const absolute = getFilePath(files[0]);
             const sourcePath = dirname(absolute);
 
-            if (!confirm(`Envoyer le contenu de "${sourcePath}" vers le serveur ?`)) return;
+            if  (!confirm(t('admin.savesUploadConfirm', { path: sourcePath }))) return;
 
             dom.btnUploadCustomSave.disabled = true;
-            dom.btnUploadCustomSave.innerHTML = 'Envoi en cours...';
+            dom.btnUploadCustomSave.innerHTML = t('common.sending');
             try {
                 await ipc.invoke('upload-custom-save', sourcePath);
-                alert('Sauvegarde envoyée avec succès !');
+                alert(t('admin.savesUploadSuccess'));
                 loadSavesList();
                 ui.loadAdminDiskSpace().catch(() => {});
-            } catch (e) { alert('Erreur : ' + e.message); }
+            } catch (e) { alert(t('common.errorPrefix', { message: e.message })); }
             dom.btnUploadCustomSave.disabled = false;
-            dom.btnUploadCustomSave.innerHTML = 'Envoyer';
+            dom.btnUploadCustomSave.innerHTML = t('common.send');
         });
     }
 

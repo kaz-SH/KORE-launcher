@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
+const i18n = require('../i18n');
 
 const syncMethods = {
     // --- VERSIONS & MANIFEST ---
@@ -69,7 +70,7 @@ const syncMethods = {
         console.log(`ServerSync: Remote=${remoteVer}, Local=${localVer}`);
 
         if (remoteVer === 0 && !(await this.mainSftp.exists(remoteDir))) {
-            throw new Error("Aucune sauvegarde distante trouvée. Le serveur n'a pas encore été initialisé.");
+            throw new Error(i18n.t('errors.noRemoteSave'));
         }
 
         if (!fs.existsSync(localServerDir)) fs.mkdirSync(localServerDir, { recursive: true });
@@ -152,18 +153,18 @@ const syncMethods = {
                     console.log(`Differential sync (SFTP): ${downloadItems.length} files to update. Taille totale estimée: ${this._formatSize(downloadSize)}`);
                     this.emit('progress', {
                         type: 'server-download',
-                        label: 'Téléchargement différentiel...',
+                        label: i18n.t('progress.diffDownload'),
                         percent: 0,
                         transferredBytes: 0,
                         totalBytes: downloadSize,
                         current: 0,
                         total: downloadItems.length,
-                        filename: 'Démarrage...',
+                        filename: i18n.t('progress.starting'),
                         speedBytesPerSec: 0
                     });
                     await this._sftpBatchTransfer('download', downloadItems, {
                         type: 'server-download',
-                        label: 'Téléchargement différentiel...',
+                        label: i18n.t('progress.diffDownload'),
                         totalBytes: downloadSize,
                         totalFiles: downloadItems.length
                     });
@@ -180,7 +181,7 @@ const syncMethods = {
             console.log(`No remote checksums. Performing full SFTP mirror synchronization for v${remoteVer}...`);
             this.emit('progress', {
                 type: 'server-download',
-                label: 'Téléchargement complet...',
+                label: i18n.t('progress.fullDownload'),
                 percent: 0,
                 transferredBytes: 0,
                 totalBytes: 0,
@@ -191,7 +192,7 @@ const syncMethods = {
             });
             await this._sftpMirrorDownload(remoteDir, localServerDir, {
                 type: 'server-download',
-                label: 'Téléchargement complet...'
+                label: i18n.t('progress.fullDownload')
             });
         }
 
@@ -227,20 +228,20 @@ const syncMethods = {
         const manifestRemote = remoteRoot + '/version_manifest.json';
 
         if (!fs.existsSync(localServerDir)) {
-            throw new Error("Dossier serveur local introuvable. Impossible d'uploader.");
+            throw new Error(i18n.t('errors.localServerDirMissing'));
         }
 
         const localFiles = fs.readdirSync(localServerDir);
         if (localFiles.length === 0) {
             console.log("Local Server Directory is empty. Skipping upload to prevent data loss.");
-            throw new Error("Aucune donnée serveur locale à sauvegarder (Dossier vide).");
+            throw new Error(i18n.t('errors.localServerEmpty'));
         }
 
         console.log(`Uploading Server State to ${newSaveRemote} (Modpack: ${modpackName || this.currentModpack})...`);
 
         this.emit('progress', {
             type: 'server-upload',
-            label: 'Analyse des fichiers modifiés...',
+            label: i18n.t('progress.analyzingChanges'),
             percent: 2,
             transferredBytes: 0,
             totalBytes: 0,
@@ -255,7 +256,7 @@ const syncMethods = {
             const percent = Math.min(3, Math.max(2, Math.round(2 + ratio)));
             this.emit('progress', {
                 type: 'server-upload',
-                label: 'Analyse des fichiers modifiés...',
+                label: i18n.t('progress.analyzingChanges'),
                 percent,
                 transferredBytes: 0,
                 totalBytes: 0,
@@ -350,7 +351,7 @@ const syncMethods = {
                         }
                         this.emit('progress', {
                             type: 'server-upload',
-                            label: 'Préparation des dossiers distants...',
+                            label: i18n.t('progress.preparingDirs'),
                             percent: 4,
                             transferredBytes: 0,
                             totalBytes: uploadBytes,
@@ -364,18 +365,18 @@ const syncMethods = {
                         if (filesToLink.length > 0) {
                             this.emit('progress', {
                                 type: 'server-upload',
-                                label: 'Création des liens côté serveur...',
+                                label: i18n.t('progress.creatingLinks'),
                                 percent: 5,
                                 transferredBytes: 0,
                                 totalBytes: uploadBytes,
                                 current: 0,
                                 total: filesToLink.length,
-                                filename: 'Liaison instantanée...',
+                                filename: i18n.t('progress.instantLinking'),
                                 speedBytesPerSec: 0
                             });
                             const { failedItems } = await this._sftpHardlinkBatch(filesToLink, {
                                 type: 'server-upload',
-                                label: 'Création des liens côté serveur...',
+                                label: i18n.t('progress.creatingLinks'),
                                 totalBytes: uploadBytes
                             });
                             if (failedItems.length > 0) {
@@ -405,19 +406,19 @@ const syncMethods = {
 
                         this.emit('progress', {
                             type: 'server-upload',
-                            label: 'Envoi différentiel de la sauvegarde...',
+                            label: i18n.t('progress.diffUpload'),
                             percent: 25,
                             transferredBytes: 0,
                             totalBytes: totalUploadBytes,
                             current: 0,
                             total: uploadItems.length,
-                            filename: 'Envoi des fichiers modifiés...',
+                            filename: i18n.t('progress.sendingChanged'),
                             speedBytesPerSec: 0
                         });
 
                         await this._sftpBatchTransfer('upload', uploadItems, {
                             type: 'server-upload',
-                            label: 'Envoi différentiel de la sauvegarde...',
+                            label: i18n.t('progress.diffUpload'),
                             totalBytes: totalUploadBytes,
                             totalFiles: uploadItems.length,
                             percentStart: 25,
@@ -447,7 +448,7 @@ const syncMethods = {
 
                 this.emit('progress', {
                     type: 'server-upload',
-                    label: 'Envoi complet de la sauvegarde...',
+                    label: i18n.t('progress.fullUpload'),
                     percent: 5,
                     transferredBytes: 0,
                     totalBytes: totalSize,
@@ -459,7 +460,7 @@ const syncMethods = {
 
                 await this._sftpFullUpload(localServerDir, newSaveRemote, {
                     type: 'server-upload',
-                    label: 'Envoi complet de la sauvegarde...',
+                    label: i18n.t('progress.fullUpload'),
                     totalBytes: totalSize,
                     totalFiles: totalFileCount
                 });
@@ -538,13 +539,13 @@ const syncMethods = {
         const temp = path.join(app.getPath('userData'), 'temp_m_ver.txt');
         try {
             if (!(await this.mainSftp.exists(verPath))) {
-                return "Non Définie";
+                return i18n.t('modpack.undefinedVersion');
             }
             await this.mainSftp.get(verPath, temp);
             const ver = fs.readFileSync(temp, 'utf8').trim();
             fs.unlinkSync(temp);
             return ver;
-        } catch (e) { return "Non Définie"; }
+        } catch (e) { return i18n.t('modpack.undefinedVersion'); }
     },
 
     async getRemoteForgeFilename() {
@@ -567,7 +568,7 @@ const syncMethods = {
         const remotePath = this.modpackRoot + '/' + filename;
         await this.mainSftp.get(remotePath, destPath);
         if (!fs.existsSync(destPath) || fs.statSync(destPath).size === 0) {
-            throw new Error("Forge Installer download failed.");
+            throw new Error(i18n.t('errors.forgeDownloadFailed'));
         }
     }
 };

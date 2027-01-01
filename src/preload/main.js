@@ -43,6 +43,8 @@ const ALLOWED_INVOKE_CHANNELS = new Set([
     'stop-and-sync',
     'import-new-config',
     'get-config',
+    'get-i18n',
+    'set-language',
     'get-app-version',
     'verify-admin-pass',
     'save-config',

@@ -14,6 +14,7 @@ if (!app.isPackaged && !hasCustomUserDataArg) {
 }
 
 const shsp = require('../sftp/ShspManager');
+const i18n = require('../i18n');
 const { loadConfig, purgeLegacyPasswordConfig } = require('../security');
 const { state, safeSend } = require('./state');
 const { isRecoverableNetworkError } = require('./sshErrors');
@@ -37,14 +38,14 @@ shsp.on('progress', (data) => {
 process.on('unhandledRejection', (reason) => {
     console.error('[Main] Unhandled Rejection:', reason);
     const msg = reason && reason.message ? reason.message : String(reason);
-    safeSend('log', `[Avertissement système] ${msg}`);
+    safeSend('log', i18n.t('errors.sysWarning', { message: msg }));
 });
 
 process.on('uncaughtException', (err) => {
     console.error('[Main] Uncaught Exception:', err);
     if (isRecoverableNetworkError(err)) {
         const msg = err && err.message ? err.message : String(err);
-        safeSend('log', `[Avertissement réseau] ${msg}`);
+        safeSend('log', i18n.t('errors.internal', { message: msg }));
         return;
     }
 
@@ -128,6 +129,7 @@ app.on('activate', () => {
 });
 
 app.whenReady().then(async () => {
+    i18n.init(app.getPath('userData'), app.getLocale());
     cleanupLegacyArtifacts();
 
     const purgeRes = purgeLegacyPasswordConfig();

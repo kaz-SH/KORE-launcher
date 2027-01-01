@@ -4,7 +4,7 @@
 (function (ui) {
     'use strict';
 
-    const { ipc, getFilePath } = ui;
+    const { ipc, getFilePath, t } = ui;
 
     const luFilesList = document.getElementById('lu-files-list');
     const luLatestBadge = document.getElementById('lu-latest-badge');
@@ -19,7 +19,7 @@
 
     async function loadLauncherUpdatesList() {
         if (!luFilesList) return;
-        luFilesList.innerHTML = '<p class="text-center text-white/30 text-xs italic pt-4">Chargement...</p>';
+        luFilesList.innerHTML = `<p class="text-center text-white/30 text-xs italic pt-4">${t('common.loadingDots')}</p>`;
         try {
             const res = await ipc.invoke('list-launcher-updates');
             if (!res || !res.success) {
@@ -29,7 +29,7 @@
             const files = Array.isArray(res.files) ? res.files : [];
             if (luLatestBadge) {
                 if (res.latestVersion) {
-                    luLatestBadge.textContent = `Active : v${res.latestVersion}`;
+                    luLatestBadge.textContent = t('admin.updLatestBadge', { version: res.latestVersion });
                     luLatestBadge.classList.remove('hidden');
                 } else {
                     luLatestBadge.classList.add('hidden');
@@ -40,7 +40,7 @@
             if (files.length === 0) {
                 const p = document.createElement('p');
                 p.className = 'text-center text-slate-400 text-xs pt-4';
-                p.textContent = 'Aucun exécutable dans launcher_update/.';
+                p.textContent = t('admin.updEmpty');
                 luFilesList.appendChild(p);
                 return;
             }
@@ -61,13 +61,13 @@
                 const badge = document.createElement('span');
                 if (file.name === res.latestFilename && file.version) {
                     badge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-                    badge.textContent = `Active v${file.version}`;
+                    badge.textContent = t('admin.updActiveBadge', { version: file.version });
                 } else if (file.isValidFormat && file.version) {
                     badge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300';
                     badge.textContent = `v${file.version}`;
                 } else {
                     badge.className = 'shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-                    badge.textContent = 'Nom non reconnu';
+                    badge.textContent = t('admin.updUnrecognized');
                 }
                 left.appendChild(badge);
 
@@ -82,16 +82,16 @@
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'text-red-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity';
-                delBtn.title = `Supprimer ${file.name}`;
+                delBtn.title = t('admin.modsDeleteTitle', { file: file.name });
                 delBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>';
 
                 delBtn.addEventListener('click', async () => {
-                    if (!confirm(`Supprimer "${file.name}" du dossier launcher_update/ ?`)) return;
+                    if (!confirm(t('admin.updDeleteConfirm', { name: file.name }))) return;
                     delBtn.disabled = true;
                     try {
                         const delRes = await ipc.invoke('delete-launcher-update', file.name);
                         if (!delRes || !delRes.success) {
-                            alert('Erreur : ' + ((delRes && delRes.message) || 'Suppression impossible.'));
+                            alert(t('common.errorPrefix', { message: (delRes && delRes.message) || t('admin.savesDeleteFailed') }));
                             delBtn.disabled = false;
                             return;
                         }
@@ -112,7 +112,7 @@
             luFilesList.innerHTML = '';
             const errP = document.createElement('p');
             errP.className = 'text-red-400 text-xs text-center pt-4';
-            errP.textContent = 'Erreur : ' + e.message;
+            errP.textContent = t('common.errorPrefix', { message: e.message });
             luFilesList.appendChild(errP);
         }
     }
@@ -123,32 +123,32 @@
         if (!luUploadProgress || !data) return;
         luUploadProgress.classList.remove('hidden');
         const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
-        if (luUploadLabel) luUploadLabel.textContent = `Envoi : ${data.filename || 'exécutable'}`;
+        if (luUploadLabel) luUploadLabel.textContent = t('admin.updUploadLabel', { filename: data.filename || t('admin.updExecutableFallback') });
         if (luUploadPercent) luUploadPercent.textContent = `${percent}%`;
         if (luUploadBar) luUploadBar.style.width = `${percent}%`;
         if (luUploadStats) {
             const speedMb = ((Number(data.speedBytesPerSec) || 0) / (1024 * 1024)).toFixed(1);
-            luUploadStats.textContent = `${ui.formatFileSizeBytes(data.transferred)} / ${ui.formatFileSizeBytes(data.total)} • ${speedMb} Mo/s`;
+            luUploadStats.textContent = `${ui.formatFileSizeBytes(data.transferred)} / ${ui.formatFileSizeBytes(data.total)} • ${speedMb} ${t('units.mbPerSec')}`;
         }
     });
 
     if (btnUploadLauncherUpdate) {
         btnUploadLauncherUpdate.addEventListener('click', async () => {
             const file = luFileUpload && luFileUpload.files && luFileUpload.files[0];
-            if (!file) return alert('Veuillez sélectionner un fichier .exe.');
+            if (!file) return alert(t('admin.updSelectExe'));
 
             const filePath = getFilePath(file);
-            if (!filePath) return alert('Impossible de lire le chemin du fichier sélectionné.');
+            if (!filePath) return alert(t('admin.updPathError'));
 
             const filename = file.name || filePath.split(/[\\/]/).pop();
             if (!filename.toLowerCase().endsWith('.exe')) {
-                return alert('Seuls les fichiers .exe sont acceptés.');
+                return alert(t('admin.updExeOnly'));
             }
 
             if (!/^KORE-Setup-([\d\.]+)\.exe$/.test(filename)) {
                 const proceed = confirm(
                     `Le nom "${filename}" ne respecte pas le format attendu "KORE-Setup-X.Y.Z.exe".\n` +
-                    'L\'auto-updater risque de ne pas détecter cette version.\n\nEnvoyer quand même ?'
+                    t('admin.updNameWarning')
                 );
                 if (!proceed) return;
             }
@@ -156,25 +156,25 @@
             const originalText = btnUploadLauncherUpdate.textContent;
             btnUploadLauncherUpdate.disabled = true;
             if (luFileUpload) luFileUpload.disabled = true;
-            btnUploadLauncherUpdate.textContent = 'Envoi en cours…';
+            btnUploadLauncherUpdate.textContent = t('common.sending');
             if (luUploadProgress) luUploadProgress.classList.remove('hidden');
             if (luUploadPercent) luUploadPercent.textContent = '0%';
             if (luUploadBar) luUploadBar.style.width = '0%';
-            if (luUploadLabel) luUploadLabel.textContent = `Préparation : ${filename}`;
+            if (luUploadLabel) luUploadLabel.textContent = t('admin.updPreparing', { filename });
             if (luUploadStats) luUploadStats.textContent = '';
 
             try {
                 const res = await ipc.invoke('upload-launcher-update', filePath);
                 if (!res || !res.success) {
-                    alert('Erreur upload : ' + ((res && res.message) || 'Échec de l\'envoi.'));
+                    alert(t('admin.modsUploadError', { message: (res && res.message) || t('admin.updUploadFailed') }));
                 } else {
-                    alert(`Exécutable "${res.filename}" envoyé avec succès dans launcher_update/ !`);
+                    alert(t('admin.updUploadDone', { filename: res.filename }));
                     if (luFileUpload) luFileUpload.value = '';
                     await loadLauncherUpdatesList();
                     ui.loadAdminDiskSpace().catch(() => {});
                 }
             } catch (e) {
-                alert('Erreur upload : ' + e.message);
+                alert(t('admin.modsUploadError', { message: e.message }));
             } finally {
                 btnUploadLauncherUpdate.disabled = false;
                 if (luFileUpload) luFileUpload.disabled = false;
