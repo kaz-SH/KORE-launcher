@@ -1,0 +1,45 @@
+    <!-- SSH CONFIG REQUIRED / ERROR OVERLAY -->
+    <div id="ssh-required-view" class="fixed inset-0 z-50 glass hidden flex flex-col items-center justify-center bg-[#07090e]/95 rounded-[22px] animate-fade-in no-drag">
+        <!-- Window Controls -->
+        <div class="absolute top-0 inset-x-0 h-14 px-6 flex items-center justify-between drag-region z-20">
+            <div class="flex items-center gap-1.5 no-drag">
+                <button aria-label="Fermer la fenêtre" data-i18n-aria-label="win.close" class="win-close group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#ff5f57]"></span>
+                </button>
+                <button aria-label="Réduire la fenêtre" data-i18n-aria-label="win.minimize" class="win-min group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#febc2e]"></span>
+                </button>
+                <button aria-label="Agrandir la fenêtre" data-i18n-aria-label="win.maximize" class="win-max group size-6 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <span class="size-3 rounded-full bg-[#28c840]"></span>
+                </button>
+            </div>
+            <div class="flex items-center gap-2 no-drag">
+                <button id="btn-ssh-lang-toggle" type="button" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-slate-300 hover:text-white transition-colors">FR</button>
+                <span class="text-xs font-medium text-slate-400">KORE Launcher</span>
+            </div>
+        </div>
+
+        <div class="glass-card shadow-beautiful-lg p-6 rounded-2xl text-center max-w-sm w-full relative z-10">
+            <div class="size-12 mx-auto bg-red-500/15 border border-red-500/30 rounded-xl flex items-center justify-center mb-3.5">
+                <svg class="size-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            </div>
+            <h2 id="ssh-required-title" class="text-lg font-bold text-white mb-1.5 text-balance" data-i18n="ssh.defaultTitle">Erreur de connexion au serveur</h2>
+            <p id="ssh-required-subtitle" class="text-slate-400 text-xs leading-relaxed mb-3.5 text-pretty" data-i18n="ssh.defaultSubtitle">Le launcher n'arrive pas à joindre le serveur. Vérifiez votre connexion ou réessayez dans un instant.</p>
+
+            <div class="bg-red-500/10 py-2.5 px-3.5 rounded-xl border border-red-500/20 mb-4 space-y-1.5">
+                <div id="ssh-required-badge" class="inline-block text-[11px] font-bold uppercase tracking-wide text-red-200 bg-red-500/20 px-2.5 py-0.5 rounded-full" data-i18n="ssh.noConfigBadge">Aucune configuration</div>
+                <p id="ssh-required-reason" class="text-red-200/90 text-xs leading-relaxed" data-i18n="ssh.noConfigReason">Aucune configuration SSH trouvée.</p>
+                <p id="ssh-required-detail" class="text-[10px] font-mono text-red-300/65 truncate hidden"></p>
+            </div>
+
+            <div class="flex gap-2">
+                <button id="btn-ssh-load-config" class="flex-grow btn-primary-action text-white text-xs font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+                    <svg class="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span data-i18n="ssh.loadConfigBtn">Charger configuration SSH</span>
+                </button>
+                <button id="btn-ssh-retry" class="hidden shrink-0 bg-white/10 hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors" data-i18n="common.retry">
+                    Réessayer
+                </button>
+            </div>
+        </div>
+    </div>

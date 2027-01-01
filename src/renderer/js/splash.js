@@ -1,12 +1,9 @@
 // Copyright (C) 2026 kaz-SH
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-(function (ui) {
-    'use strict';
+import { t } from './i18n.js';
 
-    const t = ui.t;
-
-    function startSplashSequence() {
+export function startSplashSequence() {
         const engine = document.getElementById('kore-engine');
         const status = document.getElementById('splash-status');
         const telemetry = document.getElementById('splash-telemetry');
@@ -411,7 +408,3 @@
             finishSplash();
         }, 4200);
     }
-
-    ui.startSplashSequence = startSplashSequence;
-    startSplashSequence();
-})(window.KoreUI);

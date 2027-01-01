@@ -1,0 +1,49 @@
+    <!-- LOGIN MODAL (pop-up ouverte à la demande via « Se connecter » en bas à gauche) -->
+    <div id="login-view" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg p-7 rounded-2xl w-full max-w-sm animate-slide-up">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="size-8 rounded-xl bg-indigo-500/15 shadow-beautiful-sm p-1.5 flex items-center justify-center shrink-0">
+                        <img src="../../kore_icon.ico" alt="KORE" class="size-full object-contain">
+                    </div>
+                    <h3 class="text-lg font-bold text-white" data-i18n="login.title">Connexion</h3>
+                </div>
+                <button id="btn-login-close" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold py-1.5 px-4 rounded-xl transition-colors" data-i18n="common.close">
+                    Fermer
+                </button>
+            </div>
+
+            <p class="text-slate-400 text-xs leading-relaxed mb-4 text-pretty"><span data-i18n="login.description">Connectez votre compte Minecraft pour synchroniser vos modpacks, jouer et héberger une session.</span></p>
+
+            <div class="glass-card shadow-beautiful-md p-4 rounded-2xl">
+                <div id="login-options" class="w-full space-y-3.5">
+                    <button id="btn-login" class="btn-primary-action w-full text-white text-sm font-semibold py-3 px-5 rounded-xl flex items-center justify-center gap-2.5 no-drag">
+                        <svg class="size-4" viewBox="0 0 21 21" fill="currentColor"><path d="M1 1h9v9H1V1zm10 0h9v9h-9V1zM1 11h9v9H1v-9zm10 0h9v9h-9v-9z"/></svg>
+                        <span data-i18n="login.microsoft">Continuer avec Microsoft</span>
+                    </button>
+
+                    <!-- OFFLINE FORM -->
+                    <div id="offline-form" class="hidden space-y-2.5">
+                        <input type="text" id="offline-pseudo" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-4 py-2.5 text-sm text-white text-center font-semibold outline-none no-drag" placeholder="Votre pseudo hors-ligne" data-i18n-placeholder="login.offlinePlaceholder">
+                        <button id="btn-login-offline" class="w-full bg-white/10 hover:bg-white/15 shadow-beautiful-sm text-white text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors no-drag" data-i18n="login.offlineBtn">
+                            Entrer en jeu (Hors-ligne)
+                        </button>
+                    </div>
+
+                    <!-- TOGGLE SWITCH -->
+                    <div class="flex items-center justify-between pt-3.5 border-t border-white/[0.07] px-1">
+                        <span class="text-slate-400 text-xs font-medium" data-i18n="login.offlineToggleLabel">Mode hors-ligne (Crack)</span>
+                        <label class="relative inline-flex items-center cursor-pointer no-drag">
+                            <input type="checkbox" id="toggle-offline" class="sr-only peer" aria-label="Activer le mode hors-ligne" data-i18n-aria-label="login.offlineToggleAria">
+                            <div class="w-10 h-5 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:size-4 after:transition-transform peer-checked:bg-indigo-600"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="login-loader" class="hidden flex flex-col items-center py-4">
+                    <div class="size-6 border-2 border-indigo-500/20 border-t-indigo-400 rounded-full animate-spin mb-3"></div>
+                    <p class="text-indigo-300 text-xs font-medium animate-pulse" data-i18n="login.connectingMs">Connexion à Microsoft...</p>
+                </div>
+            </div>
+        </div>
+    </div>

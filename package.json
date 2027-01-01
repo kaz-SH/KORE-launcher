@@ -4,11 +4,13 @@
   "description": "Launcher Minecraft SFTP Sync KORE",
   "main": "src/main/index.js",
   "scripts": {
+    "build:renderer": "node scripts/build-renderer.js",
     "build:css": "tailwindcss -i ./src/renderer/styles/input.css -o ./src/renderer/styles/tailwind.css --minify",
+    "build:ui": "npm run build:renderer && npm run build:css",
     "watch:css": "tailwindcss -i ./src/renderer/styles/input.css -o ./src/renderer/styles/tailwind.css --watch",
-    "prestart": "npm run build:css",
+    "prestart": "npm run build:ui",
     "start": "electron . --no-sandbox",
-    "prebuild": "npm run build:css",
+    "prebuild": "npm run build:ui",
     "build": "electron-builder",
     "test": "node --test tests/*.test.js",
     "seal-config": "node scripts/seal-config.js"
@@ -30,6 +32,7 @@
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^3.4.19"
   },
   "build": {
@@ -56,6 +59,9 @@
     },
     "files": [
       "src/**/*",
+      "!src/renderer/index.template.html",
+      "!src/renderer/views/**",
+      "!src/renderer/js/**",
       "!src/renderer/styles/input.css",
       "kore_icon.ico",
       "package.json",

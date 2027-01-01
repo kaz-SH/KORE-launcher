@@ -1,102 +1,110 @@
 // Copyright (C) 2026 kaz-SH
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-(function (ui) {
-    'use strict';
+import { ipc, dom, state } from './state.js';
+import { t, formatTime } from './i18n.js';
 
-    const { ipc, dom, state, t } = ui;
+const serverTransferBar = document.getElementById('server-transfer-bar');
+const serverTransferLabel = document.getElementById('server-transfer-label');
+const serverTransferFile = document.getElementById('server-transfer-file');
+const serverTransferStats = document.getElementById('server-transfer-stats');
+const serverTransferPercent = document.getElementById('server-transfer-percent');
+const serverTransferSpinner = document.getElementById('server-transfer-spinner');
+let serverTransferHideTimer = null;
 
-    const serverTransferBar = document.getElementById('server-transfer-bar');
-    const serverTransferLabel = document.getElementById('server-transfer-label');
-    const serverTransferFile = document.getElementById('server-transfer-file');
-    const serverTransferStats = document.getElementById('server-transfer-stats');
-    const serverTransferPercent = document.getElementById('server-transfer-percent');
-    const serverTransferSpinner = document.getElementById('server-transfer-spinner');
-    let serverTransferHideTimer = null;
+export function formatFileSizeBytes(bytes) {
+    const val = Number(bytes) || 0;
+    if (val >= 1024 * 1024 * 1024 * 1024) return `${(val / (1024 * 1024 * 1024 * 1024)).toFixed(2)} ${t('units.tb')}`;
+    if (val >= 1024 * 1024 * 1024) return `${(val / (1024 * 1024 * 1024)).toFixed(1)} ${t('units.gb')}`;
+    if (val >= 1024 * 1024) return `${(val / (1024 * 1024)).toFixed(1)} ${t('units.mb')}`;
+    if (val >= 1024) return `${Math.round(val / 1024)} ${t('units.kb')}`;
+    return `${val} ${t('units.b')}`;
+}
 
-    function appendGlobalLog(msg) {
-        if (!dom.globalLogOutput) return;
-        const div = document.createElement('div');
-        div.textContent = `[${window.KoreI18n ? window.KoreI18n.formatTime() : new Date().toLocaleTimeString()}] ${msg}`;
-        div.className = 'mb-1 border-b border-green-900/30';
-        dom.globalLogOutput.appendChild(div);
-        dom.globalLogOutput.scrollTop = dom.globalLogOutput.scrollHeight;
+export function appendGlobalLog(msg) {
+    if (!dom.globalLogOutput) return;
+    const div = document.createElement('div');
+    div.textContent = `[${formatTime()}] ${msg}`;
+    div.className = 'mb-1 border-b border-green-900/30';
+    dom.globalLogOutput.appendChild(div);
+    dom.globalLogOutput.scrollTop = dom.globalLogOutput.scrollHeight;
+}
+
+export function formatBytesFr(bytes) {
+    if (!bytes || bytes <= 0) return `0 ${t('units.b')}`;
+    const units = [t('units.b'), t('units.kb'), t('units.mb'), t('units.gb')];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+    const val = bytes / Math.pow(1024, i);
+    return `${val >= 100 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
+}
+
+export function updateProgress(percent, text) {
+    if (state.isGameRunning) {
+        text = t('play.gameRunning');
+    }
+    if (dom.progressContainer) dom.progressContainer.classList.remove('hidden');
+    if (text && dom.progressText) dom.progressText.textContent = text;
+}
+
+export function updateServerTransferUI(data) {
+    if (!dom.serverTransferProgress) return;
+    if (serverTransferHideTimer) {
+        clearTimeout(serverTransferHideTimer);
+        serverTransferHideTimer = null;
     }
 
-    function formatBytesFr(bytes) {
-        if (!bytes || bytes <= 0) return `0 ${t('units.b')}`;
-        const units = [t('units.b'), t('units.kb'), t('units.mb'), t('units.gb')];
-        const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-        const val = bytes / Math.pow(1024, i);
-        return `${val >= 100 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
-    }
+    dom.serverTransferProgress.classList.remove('hidden');
 
-    function updateProgress(percent, text) {
-        if (state.isGameRunning) {
-            text = t('play.gameRunning');
-        }
-        if (dom.progressContainer) dom.progressContainer.classList.remove('hidden');
-        if (text && dom.progressText) dom.progressText.textContent = text;
-    }
-
-    function updateServerTransferUI(data) {
-        if (!dom.serverTransferProgress) return;
-        if (serverTransferHideTimer) {
-            clearTimeout(serverTransferHideTimer);
-            serverTransferHideTimer = null;
-        }
-
-        dom.serverTransferProgress.classList.remove('hidden');
-
-        const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
-        if (serverTransferBar) {
-            serverTransferBar.style.width = `${percent}%`;
-            if (percent >= 100) {
-                serverTransferBar.classList.remove('from-indigo-500', 'to-violet-400');
-                serverTransferBar.classList.add('from-emerald-500', 'to-teal-400');
-            } else {
-                serverTransferBar.classList.remove('from-emerald-500', 'to-teal-400');
-                serverTransferBar.classList.add('from-indigo-500', 'to-violet-400');
-            }
-        }
-
-        if (serverTransferLabel) {
-            serverTransferLabel.textContent = data.label || (data.type === 'server-download' ? t('progress.serverDownload') : t('progress.serverUpload'));
-        }
-        if (serverTransferFile) {
-            serverTransferFile.textContent = data.filename ? `(${data.filename})` : '';
-        }
-        if (serverTransferPercent) {
-            serverTransferPercent.textContent = `${percent}%`;
-            serverTransferPercent.className = percent >= 100
-                ? 'text-xs font-mono font-bold text-emerald-400'
-                : 'text-xs font-mono font-bold text-indigo-300';
-        }
-        if (serverTransferSpinner) {
-            if (percent >= 100) serverTransferSpinner.classList.add('hidden');
-            else serverTransferSpinner.classList.remove('hidden');
-        }
-
-        if (serverTransferStats) {
-            const parts = [];
-            if (data.totalBytes > 0) {
-                parts.push(`${formatBytesFr(data.transferredBytes || 0)} / ${formatBytesFr(data.totalBytes)}`);
-            } else if (data.total > 0) {
-                parts.push(`${data.current || 0}/${data.total} fichiers`);
-            }
-            if (data.speedBytesPerSec > 0 && percent < 100) {
-                parts.push(`${formatBytesFr(data.speedBytesPerSec)}/s`);
-            }
-            serverTransferStats.textContent = parts.join(' • ');
-        }
-
+    const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
+    if (serverTransferBar) {
+        serverTransferBar.style.width = `${percent}%`;
         if (percent >= 100) {
-            serverTransferHideTimer = setTimeout(() => {
-                dom.serverTransferProgress.classList.add('hidden');
-            }, 2500);
+            serverTransferBar.classList.remove('from-indigo-500', 'to-violet-400');
+            serverTransferBar.classList.add('from-emerald-500', 'to-teal-400');
+        } else {
+            serverTransferBar.classList.remove('from-emerald-500', 'to-teal-400');
+            serverTransferBar.classList.add('from-indigo-500', 'to-violet-400');
         }
     }
 
+    if (serverTransferLabel) {
+        serverTransferLabel.textContent = data.label || (data.type === 'server-download' ? t('progress.serverDownload') : t('progress.serverUpload'));
+    }
+    if (serverTransferFile) {
+        serverTransferFile.textContent = data.filename ? `(${data.filename})` : '';
+    }
+    if (serverTransferPercent) {
+        serverTransferPercent.textContent = `${percent}%`;
+        serverTransferPercent.className = percent >= 100
+            ? 'text-xs font-mono font-bold text-emerald-400'
+            : 'text-xs font-mono font-bold text-indigo-300';
+    }
+    if (serverTransferSpinner) {
+        if (percent >= 100) serverTransferSpinner.classList.add('hidden');
+        else serverTransferSpinner.classList.remove('hidden');
+    }
+
+    if (serverTransferStats) {
+        const parts = [];
+        if (data.totalBytes > 0) {
+            parts.push(`${formatBytesFr(data.transferredBytes || 0)} / ${formatBytesFr(data.totalBytes)}`);
+        } else if (data.total > 0) {
+            parts.push(`${data.current || 0}/${data.total} fichiers`);
+        }
+        if (data.speedBytesPerSec > 0 && percent < 100) {
+            parts.push(`${formatBytesFr(data.speedBytesPerSec)}/s`);
+        }
+        serverTransferStats.textContent = parts.join(' • ');
+    }
+
+    if (percent >= 100) {
+        serverTransferHideTimer = setTimeout(() => {
+            dom.serverTransferProgress.classList.add('hidden');
+        }, 2500);
+    }
+}
+
+export function initLogging({ onServerLog } = {}) {
     ipc.on('log', (_e, msg) => {
         console.log('[Main]', msg);
         appendGlobalLog(msg);
@@ -122,9 +130,9 @@
             dom.adminView && !dom.adminView.classList.contains('hidden') &&
             adminConsoleEl && !adminConsoleEl.classList.contains('hidden') &&
             dom.adminConsoleOutput &&
-            typeof ui.appendAdminConsoleChunk === 'function'
+            typeof onServerLog === 'function'
         ) {
-            ui.appendAdminConsoleChunk(msg);
+            onServerLog(msg);
         }
     });
 
@@ -153,13 +161,13 @@
         const percent = data.total > 0 ? Math.round((data.current / data.total) * 100) : 0;
         if (data.type === 'upload-mods') {
             const btn = document.getElementById('btn-upload-mods');
-            if  (btn) btn.textContent = t('progress.clientPct', { percent, current: data.current, total: data.total });
+            if (btn) btn.textContent = t('progress.clientPct', { percent, current: data.current, total: data.total });
         } else if (data.type === 'upload-server-mods') {
             const btn = document.getElementById('btn-upload-mods');
-            if  (btn) btn.textContent = t('progress.serverPct', { percent, current: data.current, total: data.total });
+            if (btn) btn.textContent = t('progress.serverPct', { percent, current: data.current, total: data.total });
         } else if (data.type === 'upload-save') {
             const btn = document.getElementById('btn-upload-custom-save');
-            if  (btn) btn.textContent = t('progress.uploadPct', { percent, filename: data.filename });
+            if (btn) btn.textContent = t('progress.uploadPct', { percent, filename: data.filename });
         }
     });
 
@@ -186,9 +194,4 @@
             }
         });
     }
-
-    ui.appendGlobalLog = appendGlobalLog;
-    ui.formatBytesFr = formatBytesFr;
-    ui.updateProgress = updateProgress;
-    ui.updateServerTransferUI = updateServerTransferUI;
-})(window.KoreUI);
+}

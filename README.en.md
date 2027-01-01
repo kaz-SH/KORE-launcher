@@ -45,7 +45,7 @@ The full documentation (player setup, administrator Oracle Cloud + Docker guide,
 
 * **`src/main/`**: Electron main process and domain IPC handlers (`src/main/ipc/`).
 * **`src/preload/`**: strictly allowlisted `contextBridge` bridges (`main.js`, `prompt.js`).
-* **`src/renderer/`**: HTML views, styles (**Tailwind CSS v3** compiled locally via `npm run build:css`), and modular UI/admin scripts (`js/`, `js/admin/`).
+* **`src/renderer/`**: HTML view partials (`index.template.html`, `views/`), styles (**Tailwind CSS v3** compiled locally), and ES modules (`js/`, `js/admin/`) bundled with **esbuild** via `npm run build:ui`.
 * **`src/sftp/`**: native in-memory SFTP engine, cached MD5 checksums, and differential sync (`hardlink@openssh.com`).
 * **`src/security/`**: local DPAPI + AES-256-GCM vault and `.kore` bundle sealing.
 * **`src/network/`**: Dual-Stack Hyperswarm P2P + Reverse SSH relay.

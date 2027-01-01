@@ -34,9 +34,12 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: npm ci
 
-      - name: Build Tailwind CSS
+      - name: Build renderer UI (HTML, ES modules & Tailwind CSS)
         run: |
-          npm run build:css
+          npm run build:ui
+          test -s src/renderer/index.html
+          test -s src/renderer/dist/app.js
+          test -s src/renderer/dist/prompt.js
           test -s src/renderer/styles/tailwind.css
 
       - name: Syntax check JavaScript files

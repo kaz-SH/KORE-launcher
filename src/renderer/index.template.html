@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KORE Launcher</title>
+    <link rel="stylesheet" href="styles/tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: transparent;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Deep Gaming Hub Shell */
+        .hub-shell {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse 65% 45% at 55% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+        }
+
+        /* Floating Translucent Glass (Functional Layer: Dock, Sidebar, Modals) */
+        .glass {
+            background: rgba(13, 17, 26, 0.78);
+            backdrop-filter: blur(24px) saturate(1.4);
+            -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        }
+
+        /* Content Card (Neutral Elevated Surface + Beautiful Shadow md) */
+        .glass-card {
+            background: var(--surface-card);
+            transition: background-color 0.15s ease-out;
+        }
+
+        .glass-card-interactive:hover {
+            background: #171e2f;
+        }
+
+        /* Hero Banner Art */
+        .hero-stage {
+            background-color: #0d121f;
+            background-image:
+                radial-gradient(circle at 82% 35%, rgba(99, 102, 241, 0.24) 0%, transparent 52%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Measured Grid inside Hero */
+        .hero-grid {
+            background-size: 28px 28px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 80% 80% at 75% 40%, black 20%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 80% at 75% 40%, black 20%, transparent 80%);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+        .drag-region { -webkit-app-region: drag; }
+        .no-drag { -webkit-app-region: no-drag; }
+        .hidden { display: none !important; }
+
+        /* Terminal Output Style */
+        .terminal-output {
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        /* Active Nav Pill */
+        .nav-active {
+            background-color: rgba(99, 102, 241, 0.16) !important;
+            color: #ffffff !important;
+            box-shadow:
+                0px 2px 3px -1px rgba(0, 0, 0, 0.35),
+                0px 1px 0px 0px rgba(255, 255, 255, 0.08) inset,
+                0px 0px 0px 1px rgba(129, 140, 248, 0.32);
+        }
+
+        .nav-active svg {
+            color: #818cf8 !important;
+        }
+
+        /* Primary CTA Button */
+        .btn-primary-action {
+            background-color: #6366f1;
+            box-shadow:
+                0px 2px 5px rgba(0, 0, 0, 0.4),
+                0px 1px 0px 0px rgba(255, 255, 255, 0.28) inset,
+                0px 0px 0px 1px rgba(99, 102, 241, 0.5);
+            transition: transform 0.15s ease-out, background-color 0.15s ease-out;
+        }
+
+        .btn-primary-action:hover:not(:disabled) {
+            background-color: #5558e6;
+        }
+
+        .btn-primary-action:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-transparent overflow-hidden select-none">
+
+    <!-- @include views/maintenance.html -->
+    <!-- @include views/ssh-required.html -->
+    <!-- @include views/splash.html -->
+    <!-- @include views/login.html -->
+    <!-- @include views/admin-auth.html -->
+    <!-- @include views/admin/shell.html -->
+
+    <!-- MAIN CONTAINER (Modern Gaming Hub - 900x600) -->
+    <div id="dashboard-view" class="hub-shell w-full h-dvh rounded-[22px] shadow-beautiful-lg flex flex-row overflow-hidden relative animate-fade-in">
+
+        <!-- @include views/sidebar.html -->
+
+        <!-- MAIN STAGE -->
+        <main class="flex-grow flex flex-col min-w-0 relative">
+
+            <!-- DEBUG OVERLAY -->
+            <div id="debug-overlay" class="absolute inset-0 bg-[#07090e]/95 backdrop-blur-xl z-40 hidden flex flex-col p-6 font-mono text-xs text-emerald-400 overflow-auto">
+                <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-3">
+                    <span class="font-bold text-white" data-i18n="debug.title">Journal système</span>
+                    <button id="btn-debug-close" class="px-3 py-1 rounded-lg bg-white/10 text-white hover:bg-red-500/20 hover:text-red-300" data-i18n="common.close">Fermer</button>
+                </div>
+                <div id="global-log-output" class="flex-grow overflow-auto custom-scroll"></div>
+            </div>
+
+            <!-- Top Drag Region -->
+            <div class="h-5 w-full drag-region shrink-0"></div>
+
+            <!-- @include views/play.html -->
+
+            <!-- @include views/server.html -->
+
+        </main>
+    </div>
+
+    <!-- @include views/settings.html -->
+
+    <script src="dist/app.js"></script>
+</body>
+</html>

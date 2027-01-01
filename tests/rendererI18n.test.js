@@ -5,9 +5,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 
 function createFakeElement(attrs = {}) {
     return {
@@ -19,7 +18,7 @@ function createFakeElement(attrs = {}) {
     };
 }
 
-function loadRendererI18n() {
+function createFakeDocument() {
     const els = {
         '[data-i18n]': [createFakeElement({ 'data-i18n': 'greeting' })],
         '[data-i18n-html]': [createFakeElement({ 'data-i18n-html': 'rich' })],
@@ -30,59 +29,122 @@ function loadRendererI18n() {
 
     const document = {
         documentElement: { lang: '' },
+        getElementById() { return null; },
+        querySelector() { return null; },
         querySelectorAll(selector) { return els[selector] || []; }
     };
 
-    const sandbox = { window: {}, document };
-    const code = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'renderer', 'js', 'i18n.js'), 'utf8');
-    vm.runInNewContext(code, sandbox, { filename: 'src/renderer/js/i18n.js' });
-    return { KoreI18n: sandbox.window.KoreI18n, document, els };
+    return { document, els };
 }
 
-test('KoreI18n initializes, switches languages, interpolates, and falls back safely', () => {
-    const { KoreI18n, document } = loadRendererI18n();
-    KoreI18n.init({
-        lang: 'fr',
-        dict: {
-            fr: { greeting: 'Bonjour {name}', onlyFr: 'Uniquement FR' },
-            en: { greeting: 'Hello {name}', onlyEn: 'Only EN' }
-        }
-    });
+test('renderer i18n ES module initializes, switches languages, interpolates, and falls back safely', async () => {
+    const { document } = createFakeDocument();
+    const prevDocument = globalThis.document;
+    globalThis.document = document;
+    try {
+        const i18nUrl = pathToFileURL(path.resolve(__dirname, '..', 'src', 'renderer', 'js', 'i18n.js')).href;
+        const i18n = await import(i18nUrl);
 
-    assert.equal(KoreI18n.getLang(), 'fr');
-    assert.equal(KoreI18n.getDateLocale(), 'fr-FR');
-    assert.equal(document.documentElement.lang, 'fr');
-    assert.equal(KoreI18n.t('greeting', { name: 'Alex' }), 'Bonjour Alex');
-    assert.equal(KoreI18n.t('onlyEn'), 'Only EN'); // fallback EN
-    assert.equal(KoreI18n.t('unknown.key'), 'unknown.key'); // fallback raw key
+        i18n.init({
+            lang: 'fr',
+            dict: {
+                fr: { greeting: 'Bonjour {name}', onlyFr: 'Uniquement FR' },
+                en: { greeting: 'Hello {name}', onlyEn: 'Only EN' }
+            }
+        });
 
-    KoreI18n.setLang('en');
-    assert.equal(KoreI18n.getLang(), 'en');
-    assert.equal(KoreI18n.getDateLocale(), 'en-US');
-    assert.equal(KoreI18n.t('greeting', { name: 'Alex' }), 'Hello Alex');
-    assert.equal(KoreI18n.t('onlyFr'), 'Uniquement FR'); // fallback FR
+        assert.equal(i18n.getLang(), 'fr');
+        assert.equal(i18n.getDateLocale(), 'fr-FR');
+        assert.equal(document.documentElement.lang, 'fr');
+        assert.equal(i18n.t('greeting', { name: 'Alex' }), 'Bonjour Alex');
+        assert.equal(i18n.t('onlyEn'), 'Only EN'); // fallback EN
+        assert.equal(i18n.t('unknown.key'), 'unknown.key'); // fallback raw key
+
+        i18n.setLang('en');
+        assert.equal(i18n.getLang(), 'en');
+        assert.equal(i18n.getDateLocale(), 'en-US');
+        assert.equal(i18n.t('greeting', { name: 'Alex' }), 'Hello Alex');
+        assert.equal(i18n.t('onlyFr'), 'Uniquement FR'); // fallback FR
+    } finally {
+        if (prevDocument === undefined) delete globalThis.document;
+        else globalThis.document = prevDocument;
+    }
 });
 
-test('KoreI18n.applyToDom updates all data-i18n* attributes cleanly', () => {
-    const { KoreI18n, document, els } = loadRendererI18n();
-    KoreI18n.init({
-        lang: 'en',
-        dict: {
-            en: {
-                greeting: 'Welcome',
-                rich: '<strong>Hi</strong>',
-                hint: 'Search...',
-                tip: 'Tooltip text',
-                aria: 'Close button'
-            },
-            fr: {}
-        }
-    });
+test('renderer i18n applyToDom updates all data-i18n* attributes cleanly', async () => {
+    const { document, els } = createFakeDocument();
+    const prevDocument = globalThis.document;
+    globalThis.document = document;
+    try {
+        const i18nUrl = pathToFileURL(path.resolve(__dirname, '..', 'src', 'renderer', 'js', 'i18n.js')).href;
+        const i18n = await import(i18nUrl);
 
-    KoreI18n.applyToDom(document);
-    assert.equal(els['[data-i18n]'][0].textContent, 'Welcome');
-    assert.equal(els['[data-i18n-html]'][0].innerHTML, '<strong>Hi</strong>');
-    assert.equal(els['[data-i18n-placeholder]'][0].attrs.placeholder, 'Search...');
-    assert.equal(els['[data-i18n-title]'][0].attrs.title, 'Tooltip text');
-    assert.equal(els['[data-i18n-aria-label]'][0].attrs['aria-label'], 'Close button');
+        i18n.init({
+            lang: 'en',
+            dict: {
+                en: {
+                    greeting: 'Welcome',
+                    rich: '<strong>Hi</strong>',
+                    hint: 'Search...',
+                    tip: 'Tooltip text',
+                    aria: 'Close button'
+                },
+                fr: {}
+            }
+        });
+
+        i18n.applyToDom(document);
+        assert.equal(els['[data-i18n]'][0].textContent, 'Welcome');
+        assert.equal(els['[data-i18n-html]'][0].innerHTML, '<strong>Hi</strong>');
+        assert.equal(els['[data-i18n-placeholder]'][0].attrs.placeholder, 'Search...');
+        assert.equal(els['[data-i18n-title]'][0].attrs.title, 'Tooltip text');
+        assert.equal(els['[data-i18n-aria-label]'][0].attrs['aria-label'], 'Close button');
+    } finally {
+        if (prevDocument === undefined) delete globalThis.document;
+        else globalThis.document = prevDocument;
+    }
+});
+
+test('serverProps ES module parses and updates server.properties entries accurately', async () => {
+    const prevDocument = globalThis.document;
+    const prevWindow = globalThis.window;
+    globalThis.window = {};
+    globalThis.document = {
+        documentElement: { lang: 'fr' },
+        getElementById() { return null; },
+        querySelector() { return null; },
+        querySelectorAll() { return []; }
+    };
+    try {
+        const modUrl = pathToFileURL(path.resolve(__dirname, '..', 'src', 'renderer', 'js', 'admin', 'serverProps.js')).href;
+        const { parsePropsMap, setPropValueInText } = await import(modUrl);
+
+        const sample = [
+            '#Minecraft server properties',
+            'difficulty=normal',
+            'max-players=10',
+            'motd=A=B server'
+        ].join('\n');
+
+        assert.deepEqual(parsePropsMap(sample), {
+            difficulty: 'normal',
+            'max-players': '10',
+            motd: 'A=B server'
+        });
+
+        const updated = setPropValueInText(sample, 'max-players', '20');
+        assert.equal(parsePropsMap(updated)['max-players'], '20');
+        assert.match(updated, /^#Minecraft server properties/m);
+
+        const added = setPropValueInText(updated, 'pvp', 'false');
+        assert.equal(parsePropsMap(added).pvp, 'false');
+
+        const appendedToEmpty = setPropValueInText('', 'gamemode', 'survival');
+        assert.equal(appendedToEmpty, 'gamemode=survival');
+    } finally {
+        if (prevDocument === undefined) delete globalThis.document;
+        else globalThis.document = prevDocument;
+        if (prevWindow === undefined) delete globalThis.window;
+        else globalThis.window = prevWindow;
+    }
 });

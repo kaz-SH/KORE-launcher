@@ -1,62 +1,68 @@
 // Copyright (C) 2026 kaz-SH
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-(function (ui) {
-    'use strict';
+import { ipc, dom, state } from './state.js';
+import { t } from './i18n.js';
+import {
+    syncModalBodyClass,
+    hideSshRequiredOverlay,
+    startDashboardServices,
+    updateAuthUI,
+    checkAndApplySshGate
+} from './views.js';
 
-    const { ipc, dom, state, t } = ui;
+export function loadSettings() {
+    const sRam = localStorage.getItem('kore_ram_server') || '4';
+    const cRam = localStorage.getItem('kore_ram_client') || '4';
+    if (dom.sliderServer) dom.sliderServer.value = sRam;
+    if (dom.valServer) dom.valServer.textContent = sRam + 'G';
+    if (dom.sliderClient) dom.sliderClient.value = cRam;
+    if (dom.valClient) dom.valClient.textContent = cRam + 'G';
+}
 
-    function loadSettings() {
-        const sRam = localStorage.getItem('kore_ram_server') || '4';
-        const cRam = localStorage.getItem('kore_ram_client') || '4';
-        if (dom.sliderServer) dom.sliderServer.value = sRam;
-        if (dom.valServer) dom.valServer.textContent = sRam + 'G';
-        if (dom.sliderClient) dom.sliderClient.value = cRam;
-        if (dom.valClient) dom.valClient.textContent = cRam + 'G';
+export async function refreshSshSecurityBadges() {
+    try {
+        const config = await ipc.invoke('get-config');
+        const badges = [
+            document.getElementById('settings-ssh-badge'),
+            document.getElementById('adm-ssh-auth-badge')
+        ].filter(Boolean);
+
+        badges.forEach((badge) => {
+            if (!config) {
+                badge.textContent = t('ssh.badgeUnconfigured');
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300';
+            } else if (config.authMethod === 'ssh-key') {
+                badge.textContent = config.dpapiProtected ? t('ssh.badgeKeyDpapi') : t('ssh.badgeKeyEncrypted');
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+            } else {
+                badge.textContent = t('ssh.badgePasswordLegacy');
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+            }
+        });
+    } catch (_) {}
+}
+
+export function resetLoginModalState() {
+    if (dom.loginLoader) dom.loginLoader.classList.add('hidden');
+    if (dom.toggleOffline && dom.toggleOffline.checked) {
+        if (dom.btnLogin) dom.btnLogin.classList.add('hidden');
+        if (dom.offlineForm) dom.offlineForm.classList.remove('hidden');
+    } else {
+        if (dom.btnLogin) dom.btnLogin.classList.remove('hidden');
+        if (dom.offlineForm) dom.offlineForm.classList.add('hidden');
     }
+}
 
-    async function refreshSshSecurityBadges() {
-        try {
-            const config = await ipc.invoke('get-config');
-            const badges = [
-                document.getElementById('settings-ssh-badge'),
-                document.getElementById('adm-ssh-auth-badge')
-            ].filter(Boolean);
+export function closeLoginModal() {
+    if (!dom.viewLogin || dom.viewLogin.classList.contains('hidden')) return;
+    if (dom.loginLoader && !dom.loginLoader.classList.contains('hidden')) return;
+    dom.viewLogin.classList.add('hidden');
+    resetLoginModalState();
+    syncModalBodyClass();
+}
 
-            badges.forEach((badge) => {
-                if (!config) {
-                    badge.textContent = t('ssh.badgeUnconfigured');
-                    badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300';
-                } else if (config.authMethod === 'ssh-key') {
-                    badge.textContent = config.dpapiProtected ? t('ssh.badgeKeyDpapi') : t('ssh.badgeKeyEncrypted');
-                    badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-                } else {
-                    badge.textContent = t('ssh.badgePasswordLegacy');
-                    badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-                }
-            });
-        } catch (_) {}
-    }
-
-    function resetLoginModalState() {
-        if (dom.loginLoader) dom.loginLoader.classList.add('hidden');
-        if (dom.toggleOffline && dom.toggleOffline.checked) {
-            if (dom.btnLogin) dom.btnLogin.classList.add('hidden');
-            if (dom.offlineForm) dom.offlineForm.classList.remove('hidden');
-        } else {
-            if (dom.btnLogin) dom.btnLogin.classList.remove('hidden');
-            if (dom.offlineForm) dom.offlineForm.classList.add('hidden');
-        }
-    }
-
-    function closeLoginModal() {
-        if (!dom.viewLogin || dom.viewLogin.classList.contains('hidden')) return;
-        if (dom.loginLoader && !dom.loginLoader.classList.contains('hidden')) return;
-        dom.viewLogin.classList.add('hidden');
-        resetLoginModalState();
-        ui.syncModalBodyClass();
-    }
-
+export function initSettings() {
     if (dom.sliderServer) {
         dom.sliderServer.addEventListener('input', (e) => {
             dom.valServer.textContent = e.target.value + 'G';
@@ -73,14 +79,14 @@
     if (dom.navSettings) {
         dom.navSettings.addEventListener('click', () => {
             dom.modalSettings.classList.remove('hidden');
-            ui.syncModalBodyClass();
+            syncModalBodyClass();
             refreshSshSecurityBadges();
         });
     }
     if (dom.btnCloseSettings) {
         dom.btnCloseSettings.addEventListener('click', () => {
             dom.modalSettings.classList.add('hidden');
-            ui.syncModalBodyClass();
+            syncModalBodyClass();
         });
     }
 
@@ -102,10 +108,10 @@
                     await refreshSshSecurityBadges();
                     state.sshConnected = true;
                     state.consecutiveSshErrors = 0;
-                    ui.hideSshRequiredOverlay();
+                    hideSshRequiredOverlay();
                     dom.modalSettings.classList.add('hidden');
-                    ui.syncModalBodyClass();
-                    ui.startDashboardServices(true);
+                    syncModalBodyClass();
+                    startDashboardServices(true);
                 } else if (!res.cancelled) {
                     alert(t('common.errorPrefix', { message: res.message }));
                 }
@@ -122,7 +128,7 @@
         dom.btnSidebarLogin.addEventListener('click', () => {
             resetLoginModalState();
             dom.viewLogin.classList.remove('hidden');
-            ui.syncModalBodyClass();
+            syncModalBodyClass();
         });
     }
 
@@ -155,17 +161,17 @@
     if (dom.btnLoginOffline) {
         dom.btnLoginOffline.addEventListener('click', async () => {
             const pseudo = dom.inputOfflinePseudo.value.trim();
-            if  (!pseudo) return alert(t('login.enterUsername'));
+            if (!pseudo) return alert(t('login.enterUsername'));
 
             dom.offlineForm.classList.add('hidden');
             dom.loginLoader.classList.remove('hidden');
 
             const res = await ipc.invoke('login-offline', pseudo);
             if (res.success) {
-                ui.updateAuthUI(res.profile);
+                updateAuthUI(res.profile);
                 dom.viewLogin.classList.add('hidden');
                 resetLoginModalState();
-                ui.syncModalBodyClass();
+                syncModalBodyClass();
             } else {
                 alert(t('common.errorPrefix', { message: res.error }));
                 dom.offlineForm.classList.remove('hidden');
@@ -181,10 +187,10 @@
 
             const res = await ipc.invoke('login-ms');
             if (res.success) {
-                ui.updateAuthUI(res.profile);
+                updateAuthUI(res.profile);
                 dom.viewLogin.classList.add('hidden');
                 resetLoginModalState();
-                ui.syncModalBodyClass();
+                syncModalBodyClass();
             } else {
                 alert(t('login.errorPrefix', { message: res.error }));
                 dom.btnLogin.classList.remove('hidden');
@@ -208,15 +214,15 @@
                     alert(t('ssh.importSuccess', { authLabel }));
                     state.sshConnected = true;
                     state.consecutiveSshErrors = 0;
-                    ui.hideSshRequiredOverlay();
-                    ui.startDashboardServices(true);
+                    hideSshRequiredOverlay();
+                    startDashboardServices(true);
                 } else if (!res.cancelled) {
                     if (dom.sshRequiredReason) dom.sshRequiredReason.textContent = res.message || t('ssh.importFailed');
                     alert(t('common.errorPrefix', { message: res.message }));
                 }
             } catch (e) {
                 if (dom.sshRequiredReason) dom.sshRequiredReason.textContent = e.message;
-                alert('Erreur : ' + e.message);
+                alert(t('common.errorPrefix', { message: e.message }));
             } finally {
                 dom.btnSshLoadConfig.disabled = false;
                 dom.btnSshLoadConfig.innerHTML = originalHtml;
@@ -230,7 +236,7 @@
             dom.btnSshRetry.disabled = true;
             dom.btnSshRetry.textContent = t('common.testing');
             try {
-                await ui.checkAndApplySshGate();
+                await checkAndApplySshGate();
             } finally {
                 dom.btnSshRetry.disabled = false;
                 dom.btnSshRetry.textContent = originalText;
@@ -256,12 +262,7 @@
             if (!confirm(t('profile.logoutConfirm'))) return;
             await ipc.invoke('logout').catch(() => {});
             if (dom.profileDropdown) dom.profileDropdown.classList.add('hidden');
-            ui.updateAuthUI(null);
+            updateAuthUI(null);
         });
     }
-
-    ui.loadSettings = loadSettings;
-    ui.refreshSshSecurityBadges = refreshSshSecurityBadges;
-    ui.resetLoginModalState = resetLoginModalState;
-    ui.closeLoginModal = closeLoginModal;
-})(window.KoreUI);
+}

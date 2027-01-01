@@ -1,0 +1,30 @@
+    <!-- SPLASH SCREEN OVERLAY (CERN LHC Particle Accelerator) -->
+    <div id="splash-overlay" class="fixed inset-0 z-[60] bg-[#07090e] rounded-[22px] shadow-beautiful-lg flex flex-col items-center justify-center overflow-hidden cursor-pointer" title="Cliquer pour passer" data-i18n-title="splash.clickToSkip">
+        <canvas id="cern-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+        <div id="kore-engine" class="kore-branding relative z-20">
+            <div class="fente-canal">
+                <div class="beam-glow"></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">K</span>
+                <div class="suffix-wrapper"><span class="suffix">AZ</span></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">O</span>
+                <div class="suffix-wrapper"><span class="suffix">PTIMIZED</span></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">R</span>
+                <div class="suffix-wrapper"><span class="suffix">UNTIME</span></div>
+            </div>
+            <div class="word-unit">
+                <span class="main-letter">E</span>
+                <div class="suffix-wrapper"><span class="suffix">NGINE</span></div>
+            </div>
+        </div>
+        <div class="relative z-20 mt-10 flex flex-col items-center gap-1.5">
+            <div class="status-bar tracking-[0.22em] uppercase" id="splash-status" data-i18n="splash.calibrating">Calibration du champ</div>
+            <div class="text-[10px] font-mono text-slate-500/80 tracking-widest tabular-nums" id="splash-telemetry">LHC • 0.0 TeV</div>
+        </div>
+        <span class="absolute bottom-4 right-5 z-20 text-[10px] font-mono text-slate-600 select-none" data-i18n="splash.clickToSkip">Cliquer pour passer</span>
+    </div>

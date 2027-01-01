@@ -1,0 +1,28 @@
+                    <!-- TAB MODS -->
+                    <div id="admin-mods" class="admin-section h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-sm font-bold text-white" data-i18n="admin.tabMods">Mods</h3>
+                                <div class="inline-flex bg-[#07090e] p-0.5 rounded-lg shadow-beautiful-sm shrink-0">
+                                    <button id="tab-mods-client" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-600 text-white transition-colors" data-i18n="admin.modsClient">Client</button>
+                                    <button id="tab-mods-server" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-i18n="admin.modsServer">Serveur</button>
+                                </div>
+                                <span id="mp-mods-context" class="text-[11px] font-mono text-slate-400 truncate"></span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <input id="mp-mods-search" type="search" placeholder="Filtrer un mod…" data-i18n-placeholder="admin.modsSearchPlaceholder" class="w-40 bg-[#07090e] text-white placeholder-slate-500 rounded-lg px-2.5 py-1.5 text-xs outline-none shadow-beautiful-sm">
+                                <button id="btn-refresh-mods" type="button" class="text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.refresh">Actualiser</button>
+                            </div>
+                        </div>
+
+                        <div id="mp-mods-list" class="flex-grow min-h-0 overflow-y-auto custom-scroll bg-[#07090e] rounded-xl p-2.5 space-y-1 shadow-beautiful-sm">
+                            <p class="text-center text-white/30 text-xs italic pt-6" data-i18n="common.loadingDots">Chargement...</p>
+                        </div>
+
+                        <div class="glass-card rounded-xl p-3 flex items-center gap-3 shrink-0">
+                            <input type="file" id="mp-mods-upload" multiple accept=".jar" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30"/>
+                            <button id="btn-upload-mods" type="button" class="btn-primary-action text-white text-xs px-4 py-2 rounded-xl font-semibold whitespace-nowrap" data-i18n="admin.modsUploadClient">
+                                Envoyer (Client)
+                            </button>
+                        </div>
+                    </div>

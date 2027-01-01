@@ -1,0 +1,15 @@
+    <!-- ADMIN AUTH OVERLAY -->
+    <div id="admin-auth-view" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg p-6 rounded-2xl w-full max-w-xs text-center animate-slide-up">
+            <div class="size-10 mx-auto mb-3 rounded-xl bg-indigo-500/15 shadow-beautiful-sm flex items-center justify-center text-indigo-400">
+                <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1 text-balance" data-i18n="admin.authTitle">Accès administrateur</h3>
+            <p class="text-xs text-slate-400 mb-4 text-pretty" data-i18n="admin.authSubtitle">Déverrouillez la gestion du serveur et des modpacks.</p>
+            <input type="password" id="admin-password-input" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl p-2.5 text-sm text-white text-center mb-4 focus:outline-none" placeholder="Mot de passe" data-i18n-placeholder="common.passwordPlaceholder">
+            <div class="flex gap-2">
+                <button id="btn-admin-auth-cancel" class="flex-1 bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold py-2.5 rounded-xl transition-colors" data-i18n="common.cancel">Annuler</button>
+                <button id="btn-admin-auth-confirm" class="flex-1 btn-primary-action text-white text-xs font-semibold py-2.5 rounded-xl" data-i18n="admin.unlock">Déverrouiller</button>
+            </div>
+        </div>
+    </div>

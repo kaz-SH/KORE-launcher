@@ -45,7 +45,7 @@ La documentation complète (installation joueur, mise en place administrateur Or
 
 * **`src/main/`** : processus principal Electron et handlers IPC par domaine (`src/main/ipc/`).
 * **`src/preload/`** : ponts `contextBridge` à whitelist stricte (`main.js`, `prompt.js`).
-* **`src/renderer/`** : vues HTML, styles (**Tailwind CSS v3** compilé localement via `npm run build:css`) et modules JS découpés par vue et onglet admin (`js/`, `js/admin/`).
+* **`src/renderer/`** : partials HTML (`index.template.html`, `views/`), styles (**Tailwind CSS v3** compilé localement) et modules ES (`js/`, `js/admin/`) bundlés avec **esbuild** via `npm run build:ui`.
 * **`src/sftp/`** : moteur SFTP natif en mémoire, empreintes MD5 avec cache local et synchro différentielle (`hardlink@openssh.com`).
 * **`src/security/`** : coffre local DPAPI + AES-256-GCM et scellement `.kore`.
 * **`src/network/`** : P2P Hyperswarm Dual-Stack + relais Reverse SSH.

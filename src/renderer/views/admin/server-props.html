@@ -1,0 +1,80 @@
+                    <!-- TAB CONFIG SERVEUR (server.properties) -->
+                    <div id="admin-config" class="admin-section hidden h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <h3 class="text-sm font-bold text-white truncate" data-i18n="admin.tabConfig">Config serveur</h3>
+                                <div class="inline-flex bg-[#07090e] p-0.5 rounded-lg shadow-beautiful-sm shrink-0">
+                                    <button id="tab-props-quick" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-indigo-600 text-white transition-colors" data-i18n="admin.propsQuick">Réglages rapides</button>
+                                    <button id="tab-props-raw" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition-colors" data-i18n="admin.propsRaw">Fichier brut</button>
+                                </div>
+                                <span id="srv-props-context" class="shrink-0 text-[11px] font-mono text-slate-400"></span>
+                            </div>
+                            <button id="btn-refresh-server-props" type="button" class="shrink-0 text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.reload">
+                                Recharger
+                            </button>
+                        </div>
+
+                        <div id="panel-props-quick" class="flex-grow min-h-0 overflow-y-auto custom-scroll">
+                            <div class="glass-card rounded-2xl p-5 space-y-5">
+                                <div class="grid grid-cols-2 gap-4 text-xs">
+                                    <div class="space-y-1.5">
+                                        <label for="sp-difficulty" class="text-xs font-medium text-slate-300" data-i18n="admin.propsDifficulty">Difficulté</label>
+                                        <select id="sp-difficulty" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none shadow-beautiful-sm">
+                                            <option value="peaceful">peaceful</option>
+                                            <option value="easy">easy</option>
+                                            <option value="normal">normal</option>
+                                            <option value="hard">hard</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label for="sp-gamemode" class="text-xs font-medium text-slate-300" data-i18n="admin.propsGamemode">Mode de jeu</label>
+                                        <select id="sp-gamemode" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none shadow-beautiful-sm">
+                                            <option value="survival">survival</option>
+                                            <option value="creative">creative</option>
+                                            <option value="adventure">adventure</option>
+                                            <option value="spectator">spectator</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label for="sp-max-players" class="text-xs font-medium text-slate-300" data-i18n="admin.propsMaxPlayers">Joueurs max</label>
+                                        <input type="number" id="sp-max-players" min="1" max="100" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none tabular-nums shadow-beautiful-sm">
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label for="sp-view-distance" class="text-xs font-medium text-slate-300" data-i18n="admin.propsViewDistance">Distance d'affichage</label>
+                                        <input type="number" id="sp-view-distance" min="3" max="32" class="w-full bg-[#07090e] text-white rounded-xl px-3 py-2 text-xs outline-none tabular-nums shadow-beautiful-sm">
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <label for="sp-motd" class="text-xs font-medium text-slate-300" data-i18n="admin.propsMotd">Message du serveur (MOTD)</label>
+                                    <input type="text" id="sp-motd" placeholder="Serveur Minecraft" data-i18n-placeholder="admin.propsMotdPlaceholder" class="w-full bg-[#07090e] text-white rounded-xl px-3.5 py-2 text-xs outline-none shadow-beautiful-sm">
+                                </div>
+
+                                <div class="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-6 text-xs text-slate-200">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="sp-pvp" class="accent-indigo-500">
+                                        <span data-i18n="admin.propsPvp">PvP activé</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="sp-allow-flight" class="accent-indigo-500">
+                                        <span data-i18n="admin.propsFlight">Vol autorisé</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="sp-online-mode" class="accent-indigo-500">
+                                        <span data-i18n="admin.propsOnlineMode">Vérification comptes officiels</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="panel-props-raw" class="hidden flex-grow min-h-0 flex flex-col">
+                            <textarea id="srv-props-editor" spellcheck="false" placeholder="Aucune sauvegarde serveur initialisée pour ce modpack." data-i18n-placeholder="admin.propsRawPlaceholder" class="flex-grow min-h-0 w-full bg-[#07090e] text-slate-200 font-mono text-xs p-3.5 rounded-xl shadow-beautiful-sm outline-none resize-none custom-scroll leading-relaxed"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 shrink-0">
+                            <p class="text-[11px] text-slate-400" data-i18n="admin.propsFooter">Synchronisation automatique au prochain démarrage serveur.</p>
+                            <button id="btn-save-server-props" type="button" class="shrink-0 btn-primary-action text-white text-xs px-5 py-2 rounded-xl font-semibold disabled:opacity-40 disabled:cursor-not-allowed" data-i18n="common.save">
+                                Enregistrer
+                            </button>
+                        </div>
+                    </div>

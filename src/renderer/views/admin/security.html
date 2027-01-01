@@ -1,0 +1,61 @@
+                    <!-- TAB SÉCURITÉ -->
+                    <div id="admin-ssh" class="admin-section hidden h-full overflow-y-auto custom-scroll space-y-4 animate-fade-in">
+                        <h3 class="text-sm font-bold text-white" data-i18n="admin.secTitle">Sécurité &amp; accès</h3>
+
+                        <div class="glass-card rounded-2xl divide-y divide-white/[0.06]">
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-0.5 shrink-0">
+                                    <h4 class="text-xs font-semibold text-white" data-i18n="admin.secPassTitle">Mot de passe admin</h4>
+                                    <p class="text-[11px] text-slate-400" data-i18n="admin.secPassDesc">Synchronisé pour tous les admins.</p>
+                                </div>
+                                <div class="flex items-center gap-2 w-64 shrink-0">
+                                    <input type="text" id="adm-admin-pass" class="flex-grow min-w-0 bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none" placeholder="admin">
+                                    <button id="btn-adm-save" type="button" class="btn-primary-action text-white text-xs px-3.5 py-2 rounded-xl font-semibold shrink-0" data-i18n="common.save">
+                                        Enregistrer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="text-xs font-semibold text-white" data-i18n="admin.secExportTitle">Partager l'accès (.kore)</h4>
+                                        <span id="adm-ssh-auth-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300" data-i18n="common.checking">Vérification…</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 text-pretty" data-i18n="admin.secExportDesc">Exporte la configuration active chiffrée pour vos joueurs.</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <input type="password" id="adm-export-code" class="w-36 bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none" placeholder="Code (optionnel)" data-i18n-placeholder="admin.secExportPlaceholder">
+                                    <button id="btn-export-sealed-config" type="button" class="shrink-0 bg-indigo-500/20 hover:bg-indigo-600 text-indigo-200 hover:text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition-colors" data-i18n="common.export">
+                                        Exporter
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-0.5 min-w-0">
+                                    <h4 class="text-xs font-semibold text-white" data-i18n="admin.secMaintTitle">Mode maintenance</h4>
+                                    <p class="text-[11px] text-slate-400 text-pretty" data-i18n="admin.secMaintDesc">Verrouille le launcher pour les joueurs non-admins.</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <input type="text" id="maintenance-time-input" class="w-36 bg-[#07090e] shadow-beautiful-sm rounded-xl px-3 py-2 text-xs text-white outline-none" placeholder="Durée (ex : 30 min)" data-i18n-placeholder="admin.secMaintPlaceholder">
+                                    <button id="btn-toggle-maintenance" type="button" class="shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition-colors" data-i18n="common.enable">
+                                        Activer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 flex items-center justify-between gap-4">
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="text-xs font-semibold text-white" data-i18n="admin.secRelayTitle">Relais Reverse SSH</h4>
+                                        <span id="force-ssh-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300" data-i18n="admin.secRelayBadgeAuto">Auto (P2P + SSH)</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 text-pretty" data-i18n="admin.secRelayDesc">Force tous les joueurs à passer par le relais du serveur.</p>
+                                </div>
+                                <button id="btn-toggle-force-ssh" type="button" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-4 py-2 rounded-xl font-semibold transition-colors" data-i18n="admin.secRelayEnable">
+                                    Forcer le relais SSH
+                                </button>
+                            </div>
+                        </div>
+                    </div>

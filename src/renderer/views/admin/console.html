@@ -1,0 +1,25 @@
+                    <!-- TAB CONSOLE TEMPS RÉEL -->
+                    <div id="admin-console" class="admin-section hidden h-full flex flex-col gap-3 animate-fade-in">
+                        <div class="flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <h3 class="text-sm font-bold text-white shrink-0" data-i18n="admin.consoleTitle">Console serveur</h3>
+                                <span id="admin-console-modpack" class="text-[11px] font-mono text-slate-400 truncate"></span>
+                                <span id="admin-console-status-badge" class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300" data-i18n="admin.consoleOffline">Hors ligne</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="btn-refresh-admin-console" type="button" class="text-xs bg-white/10 hover:bg-white/15 text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.refresh">Actualiser</button>
+                                <button id="btn-clear-admin-console" type="button" class="text-xs bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white px-3 py-1.5 rounded-lg font-medium transition-colors" data-i18n="common.clear">Vider</button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card flex-grow min-h-0 flex flex-col rounded-2xl overflow-hidden bg-[#07090e]">
+                            <div id="admin-console-output" class="flex-grow min-h-0 overflow-y-auto custom-scroll p-3.5 font-mono text-[11px] leading-relaxed space-y-0.5 select-text text-slate-300">
+                                <p class="text-slate-500 italic" data-i18n="admin.consolePlaceholder">Ouvrez cet onglet lorsque le serveur du modpack sélectionné est hébergé pour suivre les logs en direct.</p>
+                            </div>
+                            <form id="remote-console-form" class="flex items-center gap-2 border-t border-white/[0.08] px-3.5 py-2.5 bg-[#07090e]/80 shrink-0">
+                                <span class="text-indigo-400 font-mono text-xs shrink-0">&gt;</span>
+                                <input type="text" id="remote-cmd-input" class="bg-transparent w-full text-white text-xs outline-none font-mono placeholder-slate-500" placeholder="say Bonjour (Commande serveur)" data-i18n-placeholder="admin.consoleCmdPlaceholder" autocomplete="off">
+                                <button id="btn-send-remote-cmd" type="submit" class="btn-primary-action text-white text-xs px-4 py-1.5 rounded-xl font-semibold shrink-0" data-i18n="common.send">Envoyer</button>
+                            </form>
+                        </div>
+                    </div>

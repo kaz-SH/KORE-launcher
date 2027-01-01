@@ -1,0 +1,118 @@
+    <!-- ADMIN PANEL OVERLAY -->
+    <div id="admin-view" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-lg hidden flex items-center justify-center rounded-[22px] no-drag">
+        <div class="glass shadow-beautiful-lg w-[97%] h-[95%] rounded-2xl flex flex-col overflow-hidden relative animate-slide-up no-drag">
+
+            <!-- HEADER GLOBAL -->
+            <div class="px-5 py-3 border-b border-white/[0.07] flex items-center justify-between gap-3 bg-[#07090e]/60 shrink-0">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2 shrink-0">
+                    <span class="p-1.5 bg-indigo-500/15 shadow-beautiful-sm text-indigo-400 rounded-lg">
+                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </span>
+                    <span data-i18n="admin.title">Administration</span>
+                </h2>
+
+                <!-- Sélecteur global de modpack -->
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[11px] text-slate-400 font-medium hidden sm:inline" data-i18n="admin.modpackLabel">Modpack</span>
+                    <select id="admin-modpack-select" aria-label="Sélectionner le modpack à administrer" data-i18n-aria-label="admin.selectModpackAria" class="bg-[#07090e] text-white shadow-beautiful-sm rounded-xl px-3 py-1.5 text-xs font-semibold outline-none max-w-[200px]">
+                        <option data-i18n="common.loadingDots">Chargement...</option>
+                    </select>
+                    <button id="btn-open-new-modpack" type="button" title="Créer un nouveau modpack" aria-label="Créer un nouveau modpack" data-i18n-title="admin.newModpackTitle" data-i18n-aria-label="admin.newModpackTitle" class="size-8 flex items-center justify-center rounded-xl bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white transition-colors shrink-0">
+                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    </button>
+                </div>
+
+                <button id="btn-admin-close" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 hover:text-white text-xs font-semibold transition-colors shrink-0" data-i18n="common.close">
+                    Fermer
+                </button>
+            </div>
+
+            <!-- POP-IN NOUVEAU MODPACK -->
+            <div id="admin-new-modpack-modal" class="hidden absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6">
+                <div class="glass-card shadow-beautiful-lg w-full max-w-sm rounded-2xl p-5 space-y-4">
+                    <div class="space-y-1">
+                        <h3 class="text-sm font-bold text-white" data-i18n="admin.newModpackTitle">Nouveau modpack</h3>
+                        <p class="text-xs text-slate-400 text-pretty" data-i18n="admin.newModpackSubtitle">Lettres, chiffres, tirets et underscores uniquement.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="space-y-1">
+                            <label for="new-modpack-input" class="text-xs font-medium text-slate-300" data-i18n="admin.newModpackName">Nom</label>
+                            <input type="text" id="new-modpack-input" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3.5 py-2 text-xs text-white outline-none" placeholder="Ex : Create-SMP" data-i18n-placeholder="admin.newModpackPlaceholder">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="new-modpack-loader" class="text-xs font-medium text-slate-300" data-i18n="admin.newModpackLoader">Loader</label>
+                            <select id="new-modpack-loader" class="w-full bg-[#07090e] text-white shadow-beautiful-sm rounded-xl px-3.5 py-2 text-xs outline-none">
+                                <option value="forge">Forge</option>
+                                <option value="neoforge">NeoForge</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button id="btn-cancel-new-modpack" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold transition-colors" data-i18n="common.cancel">Annuler</button>
+                        <button id="btn-create-modpack" type="button" class="btn-primary-action text-white text-xs px-4 py-2 rounded-xl font-semibold" data-i18n="common.create">Créer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-grow overflow-hidden min-h-0">
+                <!-- SIDEBAR ADMIN -->
+                <aside class="w-44 shrink-0 bg-[#07090e]/50 border-r border-white/[0.07] p-3 flex flex-col gap-0.5">
+                    <button class="admin-tab-btn active text-left px-3 py-2 rounded-xl text-xs text-white font-semibold bg-white/10 transition-colors" data-tab="admin-mods" data-i18n="admin.tabMods">
+                        Mods
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-maint" data-i18n="admin.tabSaves">
+                        Sauvegardes
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-config" data-i18n="admin.tabConfig">
+                        Config serveur
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-modpack" data-i18n="admin.tabModpack">
+                        Modpack
+                    </button>
+                    <div class="my-1.5 border-t border-white/[0.06]"></div>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-ssh" data-i18n="admin.tabSecurity">
+                        Sécurité
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-updates" data-i18n="admin.tabUpdates">
+                        Mises à jour
+                    </button>
+                    <button class="admin-tab-btn text-left px-3 py-2 rounded-xl text-xs text-white/50 hover:text-white hover:bg-white/5 transition-colors" data-tab="admin-console" data-i18n="admin.tabConsole">
+                        Console
+                    </button>
+                    <div id="admin-vm-disk-card" class="mt-auto pt-2.5 border-t border-white/[0.07]">
+                        <div class="glass-card rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                                    <svg class="size-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                                    <span data-i18n="admin.diskTitle">Stockage VM</span>
+                                </span>
+                                <button id="btn-refresh-vm-disk" type="button" title="Actualiser l'espace disque" aria-label="Actualiser l'espace disque" data-i18n-title="admin.diskRefreshAria" data-i18n-aria-label="admin.diskRefreshAria" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                                    <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                </button>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-1">
+                                <div id="admin-vm-disk-free" class="text-xs font-bold text-white tabular-nums">--</div>
+                                <span id="admin-vm-disk-pct" class="text-[10px] font-mono text-slate-400 tabular-nums shrink-0"></span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div id="admin-vm-disk-bar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div id="admin-vm-disk-detail" class="text-[10px] text-slate-400 font-mono tabular-nums whitespace-nowrap" data-i18n="common.loadingDots">Chargement...</div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- CONTENT ADMIN -->
+                <main class="flex-grow p-5 overflow-hidden relative flex flex-col min-w-0 min-h-0">
+
+                    <!-- @include views/admin/mods.html -->
+                    <!-- @include views/admin/saves.html -->
+                    <!-- @include views/admin/server-props.html -->
+                    <!-- @include views/admin/modpack.html -->
+                    <!-- @include views/admin/security.html -->
+                    <!-- @include views/admin/updates.html -->
+                    <!-- @include views/admin/console.html -->
+                </main>
+            </div>
+        </div>
+    </div>

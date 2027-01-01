@@ -1,0 +1,19 @@
+    <!-- MAINTENANCE OVERLAY -->
+    <div id="maintenance-view" class="fixed inset-0 z-50 glass hidden flex flex-col items-center justify-center bg-[#07090e]/95 rounded-[22px] animate-fade-in no-drag">
+        <div class="glass-card shadow-beautiful-lg p-8 rounded-2xl text-center max-w-sm w-full">
+            <div class="size-12 mx-auto bg-red-500/15 border border-red-500/30 rounded-xl flex items-center justify-center mb-4">
+                <svg class="size-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2 text-balance" data-i18n="maintenance.title">Maintenance en cours</h2>
+            <p class="text-slate-400 text-xs leading-relaxed mb-4 text-pretty" data-i18n="maintenance.subtitle">Le serveur est temporairement indisponible. L'accès sera rétabli d'ici quelques instants.</p>
+            <p id="maintenance-time-display" class="text-red-300 text-xs font-semibold mb-5 hidden bg-red-500/10 py-2 px-3 rounded-xl border border-red-500/20 tabular-nums"><span data-i18n="maintenance.estimatedTime">Durée estimée : </span><span data-maint-time></span></p>
+
+            <div class="space-y-3 pt-4 border-t border-white/[0.07] text-left">
+                <label for="maintenance-password-input" class="block text-xs text-slate-400 font-medium text-center" data-i18n="maintenance.adminAccess">Accès administrateur</label>
+                <input type="password" id="maintenance-password-input" class="w-full bg-[#07090e] shadow-beautiful-sm rounded-xl px-3.5 py-2.5 text-sm text-white text-center focus:outline-none" placeholder="Mot de passe" data-i18n-placeholder="common.passwordPlaceholder">
+                <button id="btn-maintenance-bypass" class="w-full bg-red-600 hover:bg-red-500 text-white text-xs font-semibold py-2.5 rounded-xl transition-colors" data-i18n="maintenance.unlock">
+                    Déverrouiller l'accès
+                </button>
+            </div>
+        </div>
+    </div>
