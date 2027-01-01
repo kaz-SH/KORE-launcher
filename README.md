@@ -50,6 +50,7 @@ La documentation complète (installation joueur, mise en place administrateur Or
 * **`src/security/`** : coffre local DPAPI + AES-256-GCM et scellement `.kore`.
 * **`src/network/`** : P2P Hyperswarm Dual-Stack + relais Reverse SSH.
 * **Tests unitaires** : `npm test` (`node:test` natif, sans dépendance externe) — crypto/scellement `.kore`, checksums & diff, classification erreurs SSH, keepalive Docker et contrat IPC.
+* **Tests end-to-end (E2E)** : `npm run test:e2e` (Playwright + serveur SSH/SFTP Ed25519 local en mémoire) — démarrage Electron réel, isolation preload, connexion, réglages, panel admin et édition `server.properties`.
 
 ---
 

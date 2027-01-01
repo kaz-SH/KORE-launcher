@@ -13,6 +13,7 @@
     "prebuild": "npm run build:ui",
     "build": "electron-builder",
     "test": "node --test tests/*.test.js",
+    "test:e2e": "npm run build:ui && node --test tests/e2e/*.e2e.test.js",
     "seal-config": "node scripts/seal-config.js"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^3.4.19"
   },
   "build": {

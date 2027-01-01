@@ -50,6 +50,7 @@ The full documentation (player setup, administrator Oracle Cloud + Docker guide,
 * **`src/security/`**: local DPAPI + AES-256-GCM vault and `.kore` bundle sealing.
 * **`src/network/`**: Dual-Stack Hyperswarm P2P + Reverse SSH relay.
 * **Unit tests**: `npm test` (built-in `node:test`, zero extra dependencies) — crypto/`.kore` sealing, checksums & diff, SSH error classification, Docker keepalive, and IPC contract checks.
+* **End-to-end (E2E) tests**: `npm run test:e2e` (Playwright + local in-memory Ed25519 SSH/SFTP server) — real Electron startup, preload isolation, login, settings, admin panel, and `server.properties` editing.
 
 ---
 

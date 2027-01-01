@@ -48,3 +48,23 @@ jobs:
 
       - name: Run unit tests
         run: npm test
+
+  e2e:
+    name: Electron E2E tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (with Electron)
+        run: npm ci
+
+      - name: Run Electron E2E tests
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x800x24" npm run test:e2e
